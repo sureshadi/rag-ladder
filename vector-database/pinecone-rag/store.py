@@ -72,13 +72,25 @@ def read_file(name: str, data: bytes) -> list[tuple[int | None, str]]:
 
 
 def chunk_file(name: str, data: bytes) -> list[dict]:
-    """Split a file into Pinecone documents: {_id, chunk_text, source, chunk[, page]}."""
+    """Split a file into Pinecone documents.
+
+    PDFs with numbered top-level sections ("1. Term and Renewal", ...) get one chunk per
+    section (see contract_chunker.py). Everything else is split into 500-character chunks:
+    {_id: '<file>#<n>', chunk_text, file, chunk[, page]}.
+    """
+    if Path(name).suffix.lower() == ".pdf":
+        import contract_chunker
+
+        records = contract_chunker.chunk_contract(name, data)
+        if records is not None:
+            return records
+
     splitter = make_splitter()
     records = []
     for page, text in read_file(name, data):
         for piece in splitter.split_text(text):
             number = len(records) + 1
-            record = {"_id": f"{name}#{number}", TEXT_FIELD: piece, "source": name, "chunk": number}
+            record = {"_id": f"{name}#{number}", TEXT_FIELD: piece, "file": name, "chunk": number}
             if page is not None:
                 record["page"] = page
             records.append(record)
@@ -104,10 +116,30 @@ def iter_files(paths: Iterable[Path]) -> list[Path]:
 class Match:
     id: str
     score: float
-    text: str
-    source: str
-    chunk: int | None
-    page: int | None
+    text: str  # the embedded chunk_text (for contracts: context line + section text)
+    file: str
+    chunk: int | None = None
+    page: int | None = None
+    # Set for section-chunked contracts only.
+    carrier: str | None = None
+    agreement_no: str | None = None
+    effective_date: str | None = None
+    section_number: int | None = None
+    section_title: str | None = None
+    page_start: int | None = None
+    page_end: int | None = None
+
+
+CONTRACT_FIELDS = [
+    "carrier", "agreement_no", "effective_date", "section_number", "section_title", "page_start", "page_end",
+]
+LEGACY_FILE_FIELD = "source"  # older chunks named their file "source"
+ID_FETCH_BATCH = 100
+DELETE_BATCH = 1000
+
+
+def _int_or_none(value):
+    return int(value) if value is not None else None
 
 
 def _field(match, name: str):
@@ -138,7 +170,7 @@ class Store:
             raise ValueError(f"{name}: no text found")
         say(f"Split into {len(records)} chunks")
 
-        old_ids = set(self.chunk_ids(name))
+        old_ids = set(self.file_ids(name))
         for start in range(0, len(records), BATCH_SIZE):
             batch = records[start:start + BATCH_SIZE]
             self.index.documents.upsert(namespace=self.namespace, documents=batch)
@@ -157,43 +189,85 @@ class Store:
         return len(records)
 
     def delete_source(self, name: str) -> None:
-        self.index.documents.delete(namespace=self.namespace, filter={"source": {"$eq": name}})
+        """Remove every chunk of a file."""
+        ids = self.file_ids(name)
+        for start in range(0, len(ids), DELETE_BATCH):
+            self.index.documents.delete(namespace=self.namespace, ids=ids[start:start + DELETE_BATCH])
 
     # ----- reads -----
 
-    def chunk_ids(self, name: str) -> list[str]:
-        return [i for i in _iter_ids(self.index.documents.list(namespace=self.namespace, prefix=f"{name}#")) if i]
+    def _scan(self) -> dict[str, dict]:
+        """Chunk ID -> {'file', 'carrier'} for every chunk in the namespace.
+
+        IDs like '<file>#<n>' carry the file name and have no carrier. Contract IDs like
+        'nimbus-s06' don't carry the file name, so their fields are read by fetching them by ID.
+        (A filtered fetch on 'file' would be simpler, but on the live index it returned no
+        documents, so it isn't relied on.)
+        """
+        chunks: dict[str, dict] = {}
+        unnamed = []
+        for doc_id in _iter_ids(self.index.documents.list(namespace=self.namespace)):
+            if doc_id and "#" in doc_id:
+                chunks[doc_id] = {"file": doc_id.rsplit("#", 1)[0], "carrier": None}
+            elif doc_id:
+                unnamed.append(doc_id)
+        for start in range(0, len(unnamed), ID_FETCH_BATCH):
+            response = self.index.documents.fetch(
+                namespace=self.namespace,
+                ids=unnamed[start:start + ID_FETCH_BATCH],
+                include_fields=["file", "carrier"],
+            )
+            for doc_id, doc in response.documents.items():
+                chunks[doc_id] = {"file": doc.get("file") or doc_id, "carrier": doc.get("carrier")}
+        return chunks
+
+    def chunk_files(self) -> dict[str, str]:
+        """Chunk ID -> file name, for every chunk in the namespace."""
+        return {doc_id: info["file"] for doc_id, info in self._scan().items()}
+
+    def list_carriers(self) -> list[str]:
+        """Carriers of the stored contracts, e.g. ['Harborline', 'Nimbus', 'Quillon', 'Vertex']."""
+        return sorted({info["carrier"] for info in self._scan().values() if info["carrier"]})
+
+    def file_ids(self, name: str) -> list[str]:
+        """IDs of all chunks of a file."""
+        return sorted(doc_id for doc_id, file in self.chunk_files().items() if file == name)
 
     def list_sources(self) -> dict[str, int]:
         """File name -> number of chunks stored."""
         counts: dict[str, int] = {}
-        for doc_id in _iter_ids(self.index.documents.list(namespace=self.namespace)):
-            if doc_id and "#" in doc_id:
-                name = doc_id.rsplit("#", 1)[0]
-                counts[name] = counts.get(name, 0) + 1
+        for name in self.chunk_files().values():
+            counts[name] = counts.get(name, 0) + 1
         return dict(sorted(counts.items()))
 
-    def search(self, query: str, k: int = 4) -> list[Match]:
+    def search(self, query: str, k: int = 4, carrier: str | None = None) -> list[Match]:
+        """Top-k chunks for the query. With a carrier, only that carrier's contract chunks."""
+        options = {"filter": {"carrier": {"$eq": carrier}}} if carrier else {}
         response = self.index.documents.search(
             namespace=self.namespace,
             top_k=k,
             score_by=[{"type": "embed", "fields": [TEXT_FIELD], "query": query}],
-            include_fields=[TEXT_FIELD, "source", "chunk", "page"],
+            include_fields=[TEXT_FIELD, "file", LEGACY_FILE_FIELD, "chunk", "page", *CONTRACT_FIELDS],
+            **options,
         )
-        matches = []
-        for m in response.matches:
-            chunk, page = _field(m, "chunk"), _field(m, "page")
-            matches.append(
-                Match(
-                    id=m.id,
-                    score=float(m.score),
-                    text=_field(m, TEXT_FIELD) or "",
-                    source=_field(m, "source") or m.id.rsplit("#", 1)[0],
-                    chunk=int(chunk) if chunk is not None else None,
-                    page=int(page) if page is not None else None,
-                )
+        return [
+            Match(
+                id=m.id,
+                score=float(m.score),
+                text=_field(m, TEXT_FIELD) or "",
+                file=_field(m, "file") or _field(m, LEGACY_FILE_FIELD) or m.id.rsplit("#", 1)[0],
+                chunk=_int_or_none(_field(m, "chunk")),
+                page=_int_or_none(_field(m, "page")),
+                carrier=_field(m, "carrier"),
+                agreement_no=_field(m, "agreement_no"),
+                effective_date=_field(m, "effective_date"),
+                section_number=_int_or_none(_field(m, "section_number")),
+                section_title=_field(m, "section_title"),
+                page_start=_int_or_none(_field(m, "page_start")),
+                page_end=_int_or_none(_field(m, "page_end")),
             )
-        return matches
+            for m in response.matches
+        ]
 
     def wait_until_searchable(self, record: dict, timeout_s: float = 60, interval_s: float = 2) -> bool:
         """Pinecone indexes asynchronously; poll an exact-text search until the record shows up."""

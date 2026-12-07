@@ -62,8 +62,16 @@ def history_messages(history: list[dict] | None) -> list:
     ]
 
 
-def answer_question(store: Store, llm, question: str, k: int = DEFAULT_K, history: list[dict] | None = None) -> Answer:
-    matches = store.search(question, k=k)
+def answer_question(
+    store: Store,
+    llm,
+    question: str,
+    k: int = DEFAULT_K,
+    history: list[dict] | None = None,
+    carrier: str | None = None,
+) -> Answer:
+    """Retrieve then generate. With a carrier, only that carrier's contract is searched."""
+    matches = store.search(question, k=k, carrier=carrier)
     messages = PROMPT.format_messages(
         context=format_context(matches), history=history_messages(history), question=question
     )
@@ -72,7 +80,18 @@ def answer_question(store: Store, llm, question: str, k: int = DEFAULT_K, histor
 
 
 def describe_source(match: Match) -> str:
-    where = f"{match.source}"
+    if match.section_number is not None:  # section-chunked contract
+        parts = [match.carrier or match.file]
+        if match.agreement_no:
+            parts.append(f"Agreement {match.agreement_no}")
+        parts.append(f"Section {match.section_number}. {match.section_title}")
+        if match.page_start is not None:
+            if match.page_start == match.page_end:
+                parts.append(f"page {match.page_start}")
+            else:
+                parts.append(f"pages {match.page_start}–{match.page_end}")
+        return ", ".join(parts)
+    where = f"{match.file}"
     if match.page is not None:
         where += f", page {match.page}"
     if match.chunk is not None:
