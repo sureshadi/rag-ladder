@@ -5,8 +5,8 @@ From embeddings to a document chatbot, one rung at a time. Three small Python ap
 | App | What it does | Vector store | Interface |
 |---|---|---|---|
 | [embeddings-app](vector-database/embeddings-app/) | Converts text into an OpenAI embedding and shows the vector with summary stats | none | Command line |
-| [rag-app](vector-database/rag-app/) | Answers questions about `docs/` with LangChain, citing the passages it used | FAISS, a local index file | Command line |
-| [pinecone-rag](vector-database/pinecone-rag/) | The same RAG pipeline on Pinecone, plus a chatbot for uploading `.txt`, `.md` and PDF files | Pinecone, a cloud index | Command line and Streamlit chatbot |
+| [rag-app](vector-database/rag-app/) | Answers questions about the `.txt` files in `docs/` with LangChain, citing the passages it used | FAISS, a local index file | Command line |
+| [pinecone-rag](vector-database/pinecone-rag/) | The same RAG pipeline on Pinecone, plus a chatbot for uploading `.txt`, `.md` and PDF files. Contract PDFs are chunked one section at a time, and a carrier filter can narrow the search to one contract | Pinecone, a cloud index | Command line and Streamlit chatbot |
 
 All three use OpenAI's models. Embeddings come from `text-embedding-3-small` in the first two apps; pinecone-rag uses Pinecone's built-in `llama-text-embed-v2` instead. Answers come from `gpt-6.2-sol` by default.
 
@@ -14,7 +14,8 @@ All three use OpenAI's models. Embeddings come from `text-embedding-3-small` in 
 
 ```
 vector-database/
-├── docs/              Sample document: the 2010 State of the Union address
+├── docs/              Sample documents: the 2010 State of the Union address (.txt)
+│                      and four fictional carrier agreements with Acme (.pdf)
 ├── embeddings-app/
 ├── rag-app/
 └── pinecone-rag/
@@ -39,16 +40,48 @@ Then follow that app's README:
 
 - **embeddings-app:** `python embed.py "The quick brown fox"`
 - **rag-app:** `python rag.py "What did the President say about jobs?"`
-- **pinecone-rag:** `python cli.py ingest`, then `streamlit run chatbot.py`
+- **pinecone-rag:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `streamlit run chatbot.py`
 
 Keep keys in `.env`, which git ignores. Never put real keys in `.env.example`, because that file is committed.
 
 ## How the RAG apps work
 
-1. **Chunk.** Documents are split into chunks of at most 500 characters, with 50 characters of overlap. The splitter (LangChain's `RecursiveCharacterTextSplitter`) tries line breaks first, then sentence ends, then spaces.
+1. **Chunk.** Documents are split into chunks, using one of two strategies:
+   - **Fixed-size chunks** (both apps): at most 500 characters, with 50 characters of overlap. The splitter (LangChain's `RecursiveCharacterTextSplitter`) tries line breaks first, then sentence ends, then spaces.
+   - **Section chunks** (pinecone-rag, contract PDFs): one chunk per top-level section, described below.
 2. **Embed and store.** Each chunk becomes a vector and goes into FAISS or Pinecone.
-3. **Retrieve.** A question is embedded the same way, and the closest chunks are found (4 by default).
+3. **Retrieve.** A question is embedded the same way, and the closest chunks are found (4 by default). In pinecone-rag, an optional carrier filter limits the search to one contract.
 4. **Generate.** The chunks and the question go to the OpenAI model. It is told to answer only from those chunks, cite them like `[1]`, and say so when the answer isn't there.
+
+## Contract chunking (pinecone-rag)
+
+Contracts are written in numbered sections, and a question is usually about one of them, such as "What is the early termination fee?". Cutting a contract every 500 characters would separate a clause from its section header and mix neighbouring sections. pinecone-rag therefore gives each section its own chunk. It uses this for any PDF with at least three numbered headers in sequence (`1.`, `2.`, `3.`, …), and fixed-size chunks for everything else.
+
+The rules, in [contract_chunker.py](vector-database/pinecone-rag/contract_chunker.py):
+
+1. **Split only at top-level headers:** a number, a full stop, a space, then a capitalised title, such as `6. Early Termination`. Sub-clauses such as `6.1` stay inside their section, along with any table in it. A header must be the next number in sequence, so a wrapped line that happens to start with "5. " isn't mistaken for one.
+2. **Read the whole document first.** A section that crosses a page break stays one chunk, and the chunk records the pages it starts and ends on.
+3. **Remove page boilerplate before splitting.** The disclaimer and page-number line at the top of each page would otherwise land in the middle of sections.
+4. **Keep the opening paragraph as section 0 "Parties".** It names the carrier, the agreement number and the effective date. The Signatures section is skipped.
+5. **Start each chunk with a context line,** such as `Nimbus Wireless – Section 6. Early Termination`. On its own, a section says "Acme may…" but not which carrier's contract it belongs to.
+
+Tables are extracted in layout mode, so the pricing table reads as rows like `Price per line: $45.00 per month` instead of running together.
+
+Every section chunk stores this metadata, under a deterministic ID built from the carrier and section number, such as `nimbus-s06`:
+
+| Field | Example | Used for |
+|---|---|---|
+| `carrier` | `Nimbus` | The carrier filter |
+| `agreement_no` | `NW-BSA-2027-0418` | Citations |
+| `effective_date` | `2027-01-01` | Questions about which contract applies when |
+| `file` | `Nimbus_Wireless_Acme_Agreement.pdf` | Citations, finding the source |
+| `section_number`, `section_title` | `6`, `Early Termination` | Citations |
+| `page_start`, `page_end` | `2`, `2` | Citations |
+| `text` | the full section text | Showing what was found |
+
+Citations then read like *Vertex, Agreement VM-EA-27-1093, Section 5. Billing and Payment, pages 1–2*.
+
+**Carrier filter:** `python cli.py ask --carrier nimbus "…"`, or the Carrier dropdown in the chatbot, searches only that carrier's contract. It's applied as a Pinecone metadata filter on `carrier`. Documents without a carrier, such as the speech, are left out while a carrier is selected.
 
 ## Tests
 
