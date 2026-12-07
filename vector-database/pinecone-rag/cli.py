@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Command line for the Pinecone RAG app.
+
+    python cli.py ingest                 # chunk and upload ../docs
+    python cli.py ingest notes.md a.pdf  # upload specific files or folders
+    python cli.py ask "What did the President say about jobs?"
+    python cli.py ask                    # interactive mode
+    python cli.py list                   # files stored in Pinecone
+    python cli.py delete notes.md        # remove a file's chunks
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import rag
+import store
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="RAG over your documents with Pinecone + OpenAI.")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    ingest = commands.add_parser("ingest", help="chunk files and upload them to Pinecone")
+    ingest.add_argument("paths", nargs="*", type=Path, help=f"files or folders (default {store.DOCS_DIR})")
+
+    ask = commands.add_parser("ask", help="ask a question (omit it for interactive mode)")
+    ask.add_argument("question", nargs="*")
+    ask.add_argument("--k", type=int, default=rag.DEFAULT_K, help=f"chunks to retrieve (default {rag.DEFAULT_K})")
+    ask.add_argument("--model", choices=rag.CHAT_MODELS, default=rag.DEFAULT_MODEL)
+
+    commands.add_parser("list", help="list files stored in Pinecone")
+
+    delete = commands.add_parser("delete", help="remove a file's chunks from Pinecone")
+    delete.add_argument("name", help="file name as shown by 'list'")
+
+    args = parser.parse_args(argv)
+    if args.command == "ask" and args.k < 1:
+        parser.error("--k must be at least 1")
+    return args
+
+
+def check_keys(needed: tuple[str, ...]) -> None:
+    missing = [name for name in store.missing_keys() if name in needed]
+    if missing:
+        raise SystemExit(
+            f"Missing {', '.join(missing)}.\n"
+            "Copy .env.example to .env and fill in your keys, or export them in your shell."
+        )
+
+
+def cmd_ingest(kb: store.Store, paths: list[Path]) -> int:
+    files = store.iter_files(paths or [store.DOCS_DIR])
+    if not files:
+        print("No .txt, .md or .pdf files found.", file=sys.stderr)
+        return 1
+    failed = 0
+    for path in files:
+        print(f"{path.name}:")
+        try:
+            count = kb.add_file(path.name, path.read_bytes(), progress=lambda m: print(f"  {m}"))
+            print(f"  Done: {count} chunks")
+        except ValueError as error:
+            failed += 1
+            print(f"  Skipped: {error}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+def cmd_list(kb: store.Store) -> int:
+    sources = kb.list_sources()
+    if not sources:
+        print("No files stored yet. Run: python cli.py ingest")
+    for name, count in sources.items():
+        print(f"{count:>5} chunks  {name}")
+    return 0
+
+
+def cmd_ask(kb: store.Store, args: argparse.Namespace) -> int:
+    import openai
+
+    llm = rag.make_llm(args.model)
+
+    def ask(question: str, history: list[dict]) -> bool:
+        try:
+            answer = rag.answer_question(kb, llm, question, args.k, history)
+        except openai.OpenAIError as error:
+            print(f"Error from OpenAI: {error}", file=sys.stderr)
+            return False
+        print(rag.format_answer(answer))
+        history += [{"role": "user", "content": question}, {"role": "assistant", "content": answer.text}]
+        return True
+
+    question = " ".join(args.question).strip()
+    if question:
+        return 0 if ask(question, []) else 1
+
+    history: list[dict] = []
+    print(f"Ask about your documents ({args.model}). Empty line or Ctrl+D to quit.")
+    while True:
+        try:
+            question = input("\nquestion> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+        if not question:
+            return 0
+        ask(question, history)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    check_keys(store.REQUIRED_KEYS if args.command == "ask" else ("PINECONE_API_KEY",))
+    try:
+        kb = store.connect()
+    except Exception as error:
+        print(f"Could not connect to Pinecone: {error}", file=sys.stderr)
+        return 1
+
+    if args.command == "ingest":
+        return cmd_ingest(kb, args.paths)
+    if args.command == "list":
+        return cmd_list(kb)
+    if args.command == "delete":
+        kb.delete_source(args.name)
+        print(f"Deleted {args.name} (Pinecone may take a few seconds to apply it).")
+        return 0
+    return cmd_ask(kb, args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

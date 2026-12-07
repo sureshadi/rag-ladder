@@ -1,0 +1,246 @@
+"""Pinecone storage for the RAG app: load files, chunk them, upsert, search, list, delete.
+
+Pinecone embeds the text itself (integrated embedding, llama-text-embed-v2), so
+chunks are sent as plain text and questions are searched as plain text.
+"""
+
+from __future__ import annotations
+
+import io
+import os
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable, Iterable
+
+from dotenv import load_dotenv
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+APP_DIR = Path(__file__).resolve().parent
+DOCS_DIR = APP_DIR.parent / "docs"
+
+INDEX_NAME = os.environ.get("PINECONE_INDEX", "rag-docs")
+NAMESPACE = "__default__"
+CLOUD, REGION = "aws", "us-east-1"
+TEXT_FIELD = "chunk_text"
+
+CHUNK_SIZE = 500
+CHUNK_OVERLAP = 50
+# Split on line breaks first; fall back to sentences, then words, for long paragraphs.
+SEPARATORS = ["\n", ". ", " ", ""]
+
+SUPPORTED_TYPES = (".txt", ".md", ".pdf")
+BATCH_SIZE = 96  # Pinecone's per-request limit for an index that embeds text
+REQUIRED_KEYS = ("OPENAI_API_KEY", "PINECONE_API_KEY")
+
+
+# ---------- keys ----------
+
+def missing_keys() -> list[str]:
+    """Load .env and return the names of required API keys that are not set."""
+    load_dotenv(APP_DIR / ".env")
+    return [name for name in REQUIRED_KEYS if not os.environ.get(name)]
+
+
+# ---------- reading and chunking ----------
+
+def make_splitter() -> RecursiveCharacterTextSplitter:
+    return RecursiveCharacterTextSplitter(
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_OVERLAP,
+        separators=SEPARATORS,
+        keep_separator="end",  # keep a sentence's ". " with that sentence
+        strip_whitespace=True,
+    )
+
+
+def read_file(name: str, data: bytes) -> list[tuple[int | None, str]]:
+    """Return (page number or None, text) pieces for a supported file."""
+    suffix = Path(name).suffix.lower()
+    if suffix not in SUPPORTED_TYPES:
+        raise ValueError(f"{name}: unsupported file type (use {', '.join(SUPPORTED_TYPES)})")
+    if suffix == ".pdf":
+        from pypdf import PdfReader
+
+        reader = PdfReader(io.BytesIO(data))
+        return [(number, page.extract_text() or "") for number, page in enumerate(reader.pages, start=1)]
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError as error:
+        raise ValueError(f"{name}: not UTF-8 text") from error
+    return [(None, text.replace("\r\n", "\n").replace("\r", "\n"))]
+
+
+def chunk_file(name: str, data: bytes) -> list[dict]:
+    """Split a file into Pinecone documents: {_id, chunk_text, source, chunk[, page]}."""
+    splitter = make_splitter()
+    records = []
+    for page, text in read_file(name, data):
+        for piece in splitter.split_text(text):
+            number = len(records) + 1
+            record = {"_id": f"{name}#{number}", TEXT_FIELD: piece, "source": name, "chunk": number}
+            if page is not None:
+                record["page"] = page
+            records.append(record)
+    return records
+
+
+def iter_files(paths: Iterable[Path]) -> list[Path]:
+    """Expand files and folders into the supported files they contain, sorted."""
+    found = []
+    for path in paths:
+        if path.is_dir():
+            found += [p for p in sorted(path.rglob("*")) if p.suffix.lower() in SUPPORTED_TYPES and p.is_file()]
+        elif path.is_file():
+            found.append(path)
+        else:
+            raise ValueError(f"{path} does not exist")
+    return found
+
+
+# ---------- Pinecone ----------
+
+@dataclass
+class Match:
+    id: str
+    score: float
+    text: str
+    source: str
+    chunk: int | None
+    page: int | None
+
+
+def _field(match, name: str):
+    getter = getattr(match, "get", None)
+    if callable(getter):
+        return getter(name)
+    return getattr(match, name, None)
+
+
+def _iter_ids(listing) -> Iterable[str]:
+    """documents.list(...) returns a paginator of records with an .id; it fetches pages as needed."""
+    for record in listing:
+        yield record.id
+
+
+class Store:
+    def __init__(self, index, namespace: str = NAMESPACE):
+        self.index = index
+        self.namespace = namespace
+
+    # ----- writes -----
+
+    def add_file(self, name: str, data: bytes, progress: Callable[[str], None] | None = None) -> int:
+        """Chunk and upsert one file, replacing any earlier version. Returns the chunk count."""
+        say = progress or (lambda message: None)
+        records = chunk_file(name, data)
+        if not records:
+            raise ValueError(f"{name}: no text found")
+        say(f"Split into {len(records)} chunks")
+
+        old_ids = set(self.chunk_ids(name))
+        for start in range(0, len(records), BATCH_SIZE):
+            batch = records[start:start + BATCH_SIZE]
+            self.index.documents.upsert(namespace=self.namespace, documents=batch)
+            say(f"Uploaded {start + len(batch)} of {len(records)} chunks")
+
+        # Same IDs were overwritten above; only remove chunks the new version no longer has.
+        # (Deleting everything first is unsafe: Pinecone applies deletes asynchronously.)
+        stale = sorted(old_ids - {r["_id"] for r in records})
+        if stale:
+            self.index.documents.delete(namespace=self.namespace, ids=stale)
+            say(f"Removed {len(stale)} chunks from the previous version")
+
+        say("Waiting for Pinecone to make the chunks searchable...")
+        if not self.wait_until_searchable(records[-1]):
+            say("Still indexing; the file will be searchable within a minute")
+        return len(records)
+
+    def delete_source(self, name: str) -> None:
+        self.index.documents.delete(namespace=self.namespace, filter={"source": {"$eq": name}})
+
+    # ----- reads -----
+
+    def chunk_ids(self, name: str) -> list[str]:
+        return [i for i in _iter_ids(self.index.documents.list(namespace=self.namespace, prefix=f"{name}#")) if i]
+
+    def list_sources(self) -> dict[str, int]:
+        """File name -> number of chunks stored."""
+        counts: dict[str, int] = {}
+        for doc_id in _iter_ids(self.index.documents.list(namespace=self.namespace)):
+            if doc_id and "#" in doc_id:
+                name = doc_id.rsplit("#", 1)[0]
+                counts[name] = counts.get(name, 0) + 1
+        return dict(sorted(counts.items()))
+
+    def search(self, query: str, k: int = 4) -> list[Match]:
+        response = self.index.documents.search(
+            namespace=self.namespace,
+            top_k=k,
+            score_by=[{"type": "embed", "fields": [TEXT_FIELD], "query": query}],
+            include_fields=[TEXT_FIELD, "source", "chunk", "page"],
+        )
+        matches = []
+        for m in response.matches:
+            chunk, page = _field(m, "chunk"), _field(m, "page")
+            matches.append(
+                Match(
+                    id=m.id,
+                    score=float(m.score),
+                    text=_field(m, TEXT_FIELD) or "",
+                    source=_field(m, "source") or m.id.rsplit("#", 1)[0],
+                    chunk=int(chunk) if chunk is not None else None,
+                    page=int(page) if page is not None else None,
+                )
+            )
+        return matches
+
+    def wait_until_searchable(self, record: dict, timeout_s: float = 60, interval_s: float = 2) -> bool:
+        """Pinecone indexes asynchronously; poll an exact-text search until the record shows up."""
+        deadline = time.monotonic() + timeout_s
+        while True:
+            response = self.index.documents.search(
+                namespace=self.namespace,
+                top_k=10,
+                score_by=[{"type": "text", "fields": [TEXT_FIELD], "query": record[TEXT_FIELD][:200]}],
+                include_fields=[],
+            )
+            if any(m.id == record["_id"] for m in response.matches):
+                return True
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(interval_s)
+
+
+def ensure_index(pc, name: str = INDEX_NAME) -> None:
+    """Create the index on first use; reuse it if it already has the right schema."""
+    if pc.indexes.exists(name=name):
+        schema = pc.indexes.describe(name=name).schema
+        field = schema.fields.get(TEXT_FIELD) if schema else None
+        if not (getattr(field, "embed", None) and getattr(field, "full_text_search", None)):
+            raise RuntimeError(
+                f"Pinecone index '{name}' exists but has no '{TEXT_FIELD}' field with embed and "
+                "full_text_search. Set PINECONE_INDEX in .env to a different name."
+            )
+        return
+    from pinecone import SchemaBuilder
+
+    schema = SchemaBuilder().add_string_field(TEXT_FIELD, full_text_search={"language": "en"}, embed={}).build()
+    # Waits until the index is ready.
+    pc.indexes.create(
+        name=name,
+        schema=schema,
+        deployment={"deployment_type": "managed", "cloud": CLOUD, "region": REGION},
+    )
+
+
+def connect(name: str = INDEX_NAME) -> Store:
+    """Connect to Pinecone (key from .env or the environment) and return a Store."""
+    missing = missing_keys()
+    if "PINECONE_API_KEY" in missing:
+        raise RuntimeError("PINECONE_API_KEY is not set")
+    from pinecone import Pinecone
+
+    pc = Pinecone(api_key=os.environ["PINECONE_API_KEY"])
+    ensure_index(pc, name)
+    return Store(pc.index(name=name))

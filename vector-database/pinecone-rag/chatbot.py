@@ -1,0 +1,126 @@
+"""Local document chatbot: upload files to Pinecone and ask questions about them.
+
+Run with:  streamlit run chatbot.py
+"""
+
+import streamlit as st
+
+import rag
+import store
+
+st.set_page_config(page_title="Document chatbot", layout="wide")
+st.title("Chat with your documents")
+
+missing = store.missing_keys()
+if missing:
+    st.error(f"Missing {', '.join(missing)}. Add them to .env in the pinecone-rag folder, then reload.")
+    st.code("cp .env.example .env\n# then edit .env:\nOPENAI_API_KEY=sk-...\nPINECONE_API_KEY=pcsk_...", language="bash")
+    st.stop()
+
+
+@st.cache_resource(show_spinner="Connecting to Pinecone...")
+def get_store():
+    return store.connect()
+
+
+@st.cache_resource
+def get_llm(model: str):
+    return rag.make_llm(model)
+
+
+try:
+    kb = get_store()
+except Exception as error:
+    st.error(f"Could not connect to Pinecone: {error}")
+    st.stop()
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+
+def add_files(named_files: list[tuple[str, bytes]]) -> None:
+    for name, data in named_files:
+        with st.status(f"Adding {name}...", expanded=False) as status:
+            try:
+                count = kb.add_file(name, data, progress=status.write)
+            except Exception as error:
+                status.update(label=f"Could not add {name}", state="error")
+                st.error(f"{name}: {error}")
+            else:
+                status.update(label=f"Added {name} ({count} chunks)", state="complete")
+
+
+# ---------- sidebar ----------
+
+with st.sidebar:
+    st.header("Documents")
+    uploads = st.file_uploader(
+        "Upload .txt, .md or .pdf files", type=["txt", "md", "pdf"], accept_multiple_files=True
+    )
+    if st.button("Add to knowledge base", disabled=not uploads, type="primary"):
+        add_files([(f.name, f.getvalue()) for f in uploads])
+    if st.button(f"Load sample docs ({store.DOCS_DIR.parent.name}/{store.DOCS_DIR.name})"):
+        add_files([(p.name, p.read_bytes()) for p in store.iter_files([store.DOCS_DIR])])
+
+    st.subheader("In the knowledge base")
+    try:
+        sources = kb.list_sources()
+    except Exception as error:
+        sources = {}
+        st.warning(f"Could not list files: {error}")
+    if not sources:
+        st.caption("Nothing yet. Upload a file to get started.")
+    for name, count in sources.items():
+        left, right = st.columns([4, 1])
+        left.write(f"**{name}**  \n{count} chunks")
+        if right.button("Delete", key=f"delete-{name}"):
+            kb.delete_source(name)
+            st.toast(f"Deleted {name}. It may take a few seconds to disappear.")
+            st.rerun()
+
+    st.header("Settings")
+    model = st.selectbox("Model", rag.CHAT_MODELS, help="gpt-6.2-sol is cheaper; gpt-6.2-astra is the strongest")
+    k = st.slider("Chunks to retrieve", 1, 10, rag.DEFAULT_K)
+    if st.button("Clear chat"):
+        st.session_state.messages = []
+        st.rerun()
+
+
+# ---------- chat ----------
+
+def show_sources(sources: list[dict]) -> None:
+    if not sources:
+        return
+    with st.expander(f"Sources ({len(sources)})"):
+        for i, s in enumerate(sources, start=1):
+            st.markdown(f"**[{i}] {s['where']}** · score {s['score']:.3f}")
+            st.caption(s["text"])
+
+
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+        show_sources(message.get("sources", []))
+
+question = st.chat_input("Ask a question about your documents")
+if question:
+    history = list(st.session_state.messages)
+    st.session_state.messages.append({"role": "user", "content": question})
+    with st.chat_message("user"):
+        st.markdown(question)
+
+    with st.chat_message("assistant"):
+        try:
+            with st.spinner("Searching and thinking..."):
+                answer = rag.answer_question(kb, get_llm(model), question, k, history)
+        except Exception as error:
+            text, sources = f"Something went wrong: {error}", []
+            st.error(text)
+        else:
+            text = answer.text
+            sources = [
+                {"where": rag.describe_source(m), "score": m.score, "text": m.text} for m in answer.sources
+            ]
+            st.markdown(text)
+            show_sources(sources)
+    st.session_state.messages.append({"role": "assistant", "content": text, "sources": sources})
