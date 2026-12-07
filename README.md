@@ -1,6 +1,6 @@
-# Agentic AI Course: Vector Databases
+# rag-ladder
 
-Three small Python apps that build up from embeddings to retrieval-augmented generation (RAG). Each app turns text into vectors, stores them, and answers questions from the closest matches.
+From embeddings to a document chatbot, one rung at a time. Three small Python apps that build up from embeddings to retrieval-augmented generation (RAG). Each app turns text into vectors, stores them, and answers questions from the closest matches.
 
 | App | What it does | Vector store | Interface |
 |---|---|---|---|
