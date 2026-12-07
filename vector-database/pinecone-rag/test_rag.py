@@ -56,7 +56,7 @@ class AnswerTests(unittest.TestCase):
         self.assertIn("[1] speech.txt, chunk 1 (score", out)
 
     def test_describe_source_with_page(self):
-        m = store.Match(id="r.pdf#3", score=0.5, text="t", source="r.pdf", chunk=3, page=2)
+        m = store.Match(id="r.pdf#3", score=0.5, text="t", file="r.pdf", chunk=3, page=2)
         self.assertEqual(rag.describe_source(m), "r.pdf, page 2, chunk 3")
 
 

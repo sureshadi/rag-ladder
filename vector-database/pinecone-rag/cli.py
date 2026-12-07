@@ -5,6 +5,7 @@
     python cli.py ingest notes.md a.pdf  # upload specific files or folders
     python cli.py ask "What did the President say about jobs?"
     python cli.py ask                    # interactive mode
+    python cli.py ask --carrier nimbus "What is the early termination fee?"
     python cli.py list                   # files stored in Pinecone
     python cli.py delete notes.md        # remove a file's chunks
 """
@@ -30,6 +31,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ask.add_argument("question", nargs="*")
     ask.add_argument("--k", type=int, default=rag.DEFAULT_K, help=f"chunks to retrieve (default {rag.DEFAULT_K})")
     ask.add_argument("--model", choices=rag.CHAT_MODELS, default=rag.DEFAULT_MODEL)
+    ask.add_argument("--carrier", help="only search this carrier's contract, e.g. nimbus (case is ignored)")
 
     commands.add_parser("list", help="list files stored in Pinecone")
 
@@ -77,14 +79,29 @@ def cmd_list(kb: store.Store) -> int:
     return 0
 
 
+def resolve_carrier(kb: store.Store, name: str | None) -> str | None:
+    """Match a carrier name case-insensitively against the stored carriers."""
+    if not name:
+        return None
+    carriers = kb.list_carriers()
+    for carrier in carriers:
+        if carrier.lower() == name.strip().lower():
+            return carrier
+    available = ", ".join(carriers) if carriers else "none stored yet"
+    raise SystemExit(f"Unknown carrier '{name}'. Available carriers: {available}")
+
+
 def cmd_ask(kb: store.Store, args: argparse.Namespace) -> int:
     import openai
 
+    carrier = resolve_carrier(kb, args.carrier)
     llm = rag.make_llm(args.model)
+    if carrier:
+        print(f"Searching only the {carrier} contract.")
 
     def ask(question: str, history: list[dict]) -> bool:
         try:
-            answer = rag.answer_question(kb, llm, question, args.k, history)
+            answer = rag.answer_question(kb, llm, question, args.k, history, carrier=carrier)
         except openai.OpenAIError as error:
             print(f"Error from OpenAI: {error}", file=sys.stderr)
             return False

@@ -8,6 +8,8 @@ import streamlit as st
 import rag
 import store
 
+ALL_DOCUMENTS = "All documents"
+
 st.set_page_config(page_title="Document chatbot", layout="wide")
 st.title("Chat with your documents")
 
@@ -81,6 +83,18 @@ with st.sidebar:
     st.header("Settings")
     model = st.selectbox("Model", rag.CHAT_MODELS, help="gpt-6.2-sol is cheaper; gpt-6.2-astra is the strongest")
     k = st.slider("Chunks to retrieve", 1, 10, rag.DEFAULT_K)
+    try:
+        carriers = kb.list_carriers()
+    except Exception as error:
+        carriers = []
+        st.warning(f"Could not list carriers: {error}")
+    choice = st.selectbox(
+        "Carrier",
+        [ALL_DOCUMENTS, *carriers],
+        key="carrier",
+        help="Only search one carrier's contract. Other documents are excluded while a carrier is selected.",
+    )
+    carrier = None if choice == ALL_DOCUMENTS else choice
     if st.button("Clear chat"):
         st.session_state.messages = []
         st.rerun()
@@ -97,6 +111,9 @@ def show_sources(sources: list[dict]) -> None:
             st.caption(s["text"])
 
 
+if carrier:
+    st.info(f"Searching only the {carrier} contract. Choose “{ALL_DOCUMENTS}” in the sidebar to search everything.")
+
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
@@ -112,7 +129,7 @@ if question:
     with st.chat_message("assistant"):
         try:
             with st.spinner("Searching and thinking..."):
-                answer = rag.answer_question(kb, get_llm(model), question, k, history)
+                answer = rag.answer_question(kb, get_llm(model), question, k, history, carrier=carrier)
         except Exception as error:
             text, sources = f"Something went wrong: {error}", []
             st.error(text)

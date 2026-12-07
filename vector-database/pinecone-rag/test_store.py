@@ -56,7 +56,7 @@ class ChunkingTests(unittest.TestCase):
     def test_record_shape_and_ids(self):
         first = self.records[0]
         self.assertEqual(first["_id"], "sotu_address_obama.txt#1")
-        self.assertEqual(first["source"], "sotu_address_obama.txt")
+        self.assertEqual(first["file"], "sotu_address_obama.txt")
         self.assertEqual(first["chunk"], 1)
         self.assertNotIn("page", first)
         self.assertEqual(len({r["_id"] for r in self.records}), len(self.records))
@@ -123,7 +123,7 @@ class StoreTests(unittest.TestCase):
         self.kb.add_file("report.pdf", make_pdf(["Revenue grew in spring.", "Costs fell in autumn."]))
         matches = self.kb.search("why did costs fall", k=2)
         self.assertEqual(matches[0].id, "report.pdf#2")
-        self.assertEqual((matches[0].source, matches[0].page, matches[0].chunk), ("report.pdf", 2, 2))
+        self.assertEqual((matches[0].file, matches[0].page, matches[0].chunk), ("report.pdf", 2, 2))
         self.assertIn("Costs fell", matches[0].text)
 
     def test_empty_file_is_rejected(self):
@@ -154,7 +154,7 @@ class HelperTests(unittest.TestCase):
         doc = Document({"_id": "r.pdf#3", "_score": 0.87, "chunk_text": "Costs fell.", "source": "r.pdf", "chunk": 3, "page": 2})
         index = SimpleNamespace(documents=SimpleNamespace(search=lambda **kw: SimpleNamespace(matches=[doc])))
         (match,) = store.Store(index).search("costs")
-        self.assertEqual((match.id, match.score, match.text, match.source, match.chunk, match.page),
+        self.assertEqual((match.id, match.score, match.text, match.file, match.chunk, match.page),
                          ("r.pdf#3", 0.87, "Costs fell.", "r.pdf", 3, 2))
 
     def test_schema_builds_with_real_sdk(self):
