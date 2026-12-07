@@ -1,0 +1,6 @@
+pinecone>=10.3
+langchain-openai>=1.8
+langchain-text-splitters>=1.2
+streamlit>=1.68
+pypdf>=7.0
+python-dotenv>=1.0

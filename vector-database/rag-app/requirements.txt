@@ -1,0 +1,5 @@
+langchain-community>=0.4
+langchain-openai>=1.8
+langchain-text-splitters>=1.2
+faiss-cpu>=1.16
+python-dotenv>=1.0
