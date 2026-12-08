@@ -6,6 +6,7 @@
     python cli.py ask "What did the President say about jobs?"
     python cli.py ask                    # interactive mode
     python cli.py ask --carrier nimbus "What is the early termination fee?"
+    python cli.py verify                 # would ingest change anything? (uploads nothing)
     python cli.py list                   # files stored in Pinecone
     python cli.py delete notes.md        # remove a file's chunks
 """
@@ -32,6 +33,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ask.add_argument("--k", type=int, default=rag.DEFAULT_K, help=f"chunks to retrieve (default {rag.DEFAULT_K})")
     ask.add_argument("--model", choices=rag.CHAT_MODELS, default=rag.DEFAULT_MODEL)
     ask.add_argument("--carrier", help="only search this carrier's contract, e.g. nimbus (case is ignored)")
+
+    verify = commands.add_parser(
+        "verify", help="check that ingesting would not change any chunks (reads Pinecone, uploads nothing)"
+    )
+    verify.add_argument("paths", nargs="*", type=Path, help=f"files or folders (default {store.DOCS_DIR})")
 
     commands.add_parser("list", help="list files stored in Pinecone")
 
@@ -67,6 +73,37 @@ def cmd_ingest(kb: store.Store, paths: list[Path]) -> int:
         except ValueError as error:
             failed += 1
             print(f"  Skipped: {error}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+def preview(ids: list[str], limit: int = 5) -> str:
+    shown = ", ".join(ids[:limit])
+    return shown + (f" (+{len(ids) - limit} more)" if len(ids) > limit else "")
+
+
+def cmd_verify(kb: store.Store, paths: list[Path]) -> int:
+    """Compare local chunking with Pinecone, file by file. Exit code 1 if anything differs."""
+    files = store.iter_files(paths or [store.DOCS_DIR])
+    if not files:
+        print("No .txt, .md or .pdf files found.", file=sys.stderr)
+        return 1
+    checks = kb.verify_files([(path.name, path.read_bytes()) for path in files])
+    for check in checks:
+        local, stored = len(check.local_ids), len(check.stored_ids)
+        if check.error:
+            print(f"ERROR     {check.name}: {check.error}")
+        elif check.ok:
+            print(f"OK        {check.name}: {local} chunks, same IDs as in Pinecone")
+        elif not check.stored_ids:
+            print(f"NOT STORED {check.name}: {local} chunks locally, none in Pinecone")
+        else:
+            print(f"DIFFERS   {check.name}: {local} chunks locally, {stored} in Pinecone")
+            if check.missing:
+                print(f"            ingest would add:    {preview(check.missing)}")
+            if check.extra:
+                print(f"            ingest would remove: {preview(check.extra)}")
+    failed = sum(not c.ok for c in checks)
+    print(f"\n{len(checks) - failed} of {len(checks)} files match Pinecone." + ("" if not failed else " Run ingest to update the rest."))
     return 1 if failed else 0
 
 
@@ -139,6 +176,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_ingest(kb, args.paths)
     if args.command == "list":
         return cmd_list(kb)
+    if args.command == "verify":
+        return cmd_verify(kb, args.paths)
     if args.command == "delete":
         kb.delete_source(args.name)
         print(f"Deleted {args.name} (Pinecone may take a few seconds to apply it).")
