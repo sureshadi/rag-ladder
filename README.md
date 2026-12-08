@@ -14,17 +14,32 @@ All three use OpenAI's models. Embeddings come from `text-embedding-3-small` in 
 
 ```
 vector-database/
-├── docs/              Sample documents: the 2010 State of the Union address (.txt)
-│                      and four fictional carrier agreements with Acme (.pdf)
+├── docs/                    Sample documents: the 2010 State of the Union address (.txt)
+│                            and four fictional carrier agreements with Acme (.pdf)
 ├── embeddings-app/
+│   ├── embed.py             The whole app
+│   └── tests/
 ├── rag-app/
+│   ├── rag.py               The whole app
+│   └── tests/
 └── pinecone-rag/
-SQLite/                Loads travel-insurance claims data from JSON into a local SQLite database
-run_tests.sh           Runs every app's tests and prints a summary
-.agents/skills/        Agent skills used while building the apps (see below)
+    ├── pinecone_rag/        Python package shared by the CLI and the chatbot:
+    │   ├── store.py           Pinecone storage (chunk, upsert, search, list, delete)
+    │   ├── contract_chunker.py  One chunk per contract section
+    │   └── rag.py             Retrieve, then generate a cited answer
+    ├── chatbot/app.py       Streamlit chatbot
+    ├── cli.py               Command line: ingest, ask, verify, list, delete
+    ├── tests/               Unit tests, with an in-memory fake Pinecone index
+    ├── images/              Screenshots used in its README
+    └── pyproject.toml       Package definition and dependencies
+SQLite/                      Loads travel-insurance claims data from JSON into a local SQLite database
+├── load_claims.py, schema.sql
+└── tests/
+run_tests.sh                 Runs every app's tests and prints a summary
+.agents/skills/              Agent skills used while building the apps (see below)
 ```
 
-Each app keeps its code at the top of its folder and its unit tests in a `tests/` folder inside it.
+Every app keeps its unit tests in a `tests/` folder. embeddings-app, rag-app and SQLite are each a single script. pinecone-rag is larger, so its shared code is a Python package, `pinecone_rag`. `pip install -r requirements.txt` installs that package in editable mode, alongside its dependencies. Run its commands from the `pinecone-rag` folder, and start the chatbot with `python -m streamlit run chatbot/app.py`. Its [Project layout](vector-database/pinecone-rag/README.md#project-layout) section has the details.
 
 ## Getting started
 
