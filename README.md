@@ -41,7 +41,7 @@ Then follow that app's README:
 
 - **embeddings-app:** `python embed.py "The quick brown fox"`
 - **rag-app:** `python rag.py "What did the President say about jobs?"`
-- **pinecone-rag:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `streamlit run chatbot.py`. `python cli.py verify` checks whether an ingest would change anything, without uploading.
+- **pinecone-rag:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `streamlit run chatbot.py`. `python cli.py verify` checks whether an ingest would change anything, without uploading. See [Example runs](vector-database/pinecone-rag/README.md#example-runs) for real questions and their output.
 
 Keep keys in `.env`, which git ignores. Never put real keys in `.env.example`, because that file is committed.
 
