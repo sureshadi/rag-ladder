@@ -3,9 +3,9 @@
 import unittest
 from unittest import mock
 
-import contract_chunker as cc
-import rag
-import store
+from pinecone_rag import contract_chunker as cc
+from pinecone_rag import rag
+from pinecone_rag import store
 from tests.fakes import FakeIndex
 from tests.test_store import make_pdf
 

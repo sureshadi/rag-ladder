@@ -16,8 +16,9 @@ from typing import Callable, Iterable
 from dotenv import load_dotenv
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-APP_DIR = Path(__file__).resolve().parent
-DOCS_DIR = APP_DIR.parent / "docs"
+# This file is in pinecone-rag/pinecone_rag/; .env lives in pinecone-rag/ and docs/ beside it.
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DOCS_DIR = PROJECT_DIR.parent / "docs"
 
 INDEX_NAME = os.environ.get("PINECONE_INDEX", "rag-docs")
 NAMESPACE = "__default__"
@@ -38,7 +39,7 @@ REQUIRED_KEYS = ("OPENAI_API_KEY", "PINECONE_API_KEY")
 
 def missing_keys() -> list[str]:
     """Load .env and return the names of required API keys that are not set."""
-    load_dotenv(APP_DIR / ".env")
+    load_dotenv(PROJECT_DIR / ".env")
     return [name for name in REQUIRED_KEYS if not os.environ.get(name)]
 
 
@@ -79,7 +80,7 @@ def chunk_file(name: str, data: bytes) -> list[dict]:
     {_id: '<file>#<n>', chunk_text, file, chunk[, page]}.
     """
     if Path(name).suffix.lower() == ".pdf":
-        import contract_chunker
+        from . import contract_chunker
 
         records = contract_chunker.chunk_contract(name, data)
         if records is not None:

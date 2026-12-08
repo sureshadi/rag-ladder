@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 import cli
-import store
+from pinecone_rag import store
 from tests.fakes import FakeIndex
 
 NIMBUS = "Nimbus_Wireless_Acme_Agreement.pdf"

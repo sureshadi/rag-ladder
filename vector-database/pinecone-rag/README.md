@@ -15,11 +15,29 @@ question ─► Pinecone search (top k chunks) ─► OpenAI gpt-6.2-sol answers
 cd vector-database/pinecone-rag
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt   # installs the pinecone_rag package (editable) and its dependencies
 cp .env.example .env     # add OPENAI_API_KEY and PINECONE_API_KEY
 ```
 
 A Pinecone API key comes from https://app.pinecone.io. The index `rag-docs` is created automatically on first use (serverless, aws us-east-1). Set `PINECONE_INDEX` in `.env` to use another name.
+
+## Project layout
+
+```
+pinecone-rag/
+├── pinecone_rag/           The library, shared by the command line and the chatbot
+│   ├── store.py            Pinecone storage: load and chunk files, upsert, search, list, delete
+│   ├── contract_chunker.py One chunk per numbered top-level section for contract PDFs
+│   └── rag.py              Retrieve, then generate an answer with OpenAI, citing the passages
+├── chatbot/app.py          Streamlit chatbot
+├── cli.py                  Command line: ingest, ask, verify, list, delete
+├── tests/                  Unit tests, with an in-memory fake Pinecone index (tests/fakes.py)
+├── images/                 Screenshots used in this README
+├── pyproject.toml          Package definition and dependencies
+└── requirements.txt        "-e .": installs the package in editable mode
+```
+
+`pip install -r requirements.txt` installs `pinecone_rag` in editable mode, so code changes take effect without reinstalling. Run every command from this folder: `cli.py`, the chatbot (started with `python -m streamlit`) and the tests then find the package directly, even if the editable install isn't active.
 
 ## Example runs
 
@@ -122,7 +140,7 @@ The filter limits the search to chunks whose `carrier` is `Vertex`, so all four 
 ## Chatbot
 
 ```bash
-streamlit run chatbot.py     # opens http://localhost:8501
+python -m streamlit run chatbot/app.py     # opens http://localhost:8501
 ```
 
 - **Sidebar:** upload files and click "Add to knowledge base", or load the sample docs from `../docs`. See which files are stored and delete them. Pick the model (`gpt-6.2-sol` or the stronger `gpt-6.2-astra`) and how many chunks to retrieve. Optionally pick a carrier to search only that contract (default: All documents).
@@ -173,7 +191,7 @@ python cli.py delete notes.md            # remove a file
 
 | Setting | Value |
 |---|---|
-| Chunking (contracts) | PDFs with numbered sections (`1. Term and Renewal`, ...): one chunk per top-level section, see `contract_chunker.py` |
+| Chunking (contracts) | PDFs with numbered sections (`1. Term and Renewal`, ...): one chunk per top-level section, see `pinecone_rag/contract_chunker.py` |
 | Chunking (other files) | `RecursiveCharacterTextSplitter`, 500 chars, 50 overlap, separators `["\n", ". ", " ", ""]` |
 | Index | Pinecone document index; field `chunk_text` with built-in embedding + full-text search |
 | Contract record | `_id` = `<carrier>-s<NN>` (e.g. `nimbus-s06`); `chunk_text` (context line + section), `carrier`, `agreement_no`, `effective_date` (ISO), `file`, `section_number`, `section_title`, `page_start`, `page_end`, `text` |

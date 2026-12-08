@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
-from store import Match, Store
+from .store import Match, Store
 
 CHAT_MODELS = ("gpt-6.2-sol", "gpt-6.2-astra")  # lower cost first; astra is the strongest
 DEFAULT_MODEL = CHAT_MODELS[0]

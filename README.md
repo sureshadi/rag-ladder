@@ -44,7 +44,7 @@ Then follow that app's README:
 
 - **embeddings-app:** `python embed.py "The quick brown fox"`
 - **rag-app:** `python rag.py "What did the President say about jobs?"`
-- **pinecone-rag:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `streamlit run chatbot.py`. `python cli.py verify` checks whether an ingest would change anything, without uploading. See [Example runs](vector-database/pinecone-rag/README.md#example-runs) for real questions and their output.
+- **pinecone-rag:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `python -m streamlit run chatbot/app.py`. `python cli.py verify` checks whether an ingest would change anything, without uploading. See [Example runs](vector-database/pinecone-rag/README.md#example-runs) for real questions and their output.
 
 Keep keys in `.env`, which git ignores. Never put real keys in `.env.example`, because that file is committed.
 
@@ -70,7 +70,7 @@ Retrieval still uses only the current question. A follow-up as vague as "what ab
 
 Contracts are written in numbered sections, and a question is usually about one of them, such as "What is the early termination fee?". Cutting a contract every 500 characters would separate a clause from its section header and mix neighbouring sections. pinecone-rag therefore gives each section its own chunk. It uses this for any PDF with at least three numbered headers in sequence (`1.`, `2.`, `3.`, …), and fixed-size chunks for everything else.
 
-The rules, in [contract_chunker.py](vector-database/pinecone-rag/contract_chunker.py):
+The rules, in [contract_chunker.py](vector-database/pinecone-rag/pinecone_rag/contract_chunker.py):
 
 1. **Split only at top-level headers:** a number, a full stop, a space, then a capitalised title, such as `6. Early Termination`. Sub-clauses such as `6.1` stay inside their section, along with any table in it. A header must be the next number in sequence, so a wrapped line that happens to start with "5. " isn't mistaken for one.
 2. **Read the whole document first.** A section that crosses a page break stays one chunk, and the chunk records the pages it starts and ends on.

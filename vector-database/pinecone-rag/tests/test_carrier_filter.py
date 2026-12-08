@@ -11,8 +11,8 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 import cli
-import rag
-import store
+from pinecone_rag import rag
+from pinecone_rag import store
 from tests.fakes import FakeIndex
 
 CONTRACT_FILES = [
@@ -21,7 +21,7 @@ CONTRACT_FILES = [
     "Quillon_Wireless_Acme_Agreement.pdf",
     "Vertex_Mobile_Acme_Agreement.pdf",
 ]
-APP = str(Path(__file__).resolve().parent.parent / "chatbot.py")
+APP = str(Path(__file__).resolve().parent.parent / "chatbot" / "app.py")
 
 
 def loaded_store():
