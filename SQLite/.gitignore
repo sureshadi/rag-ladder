@@ -1,0 +1,23 @@
+# Claims data can contain personal information. The rag-ladder repo is public,
+# so keep raw data and databases out of git. Commit code, schema and tests only.
+
+# SQLite databases and their temporary files
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*-wal
+*-shm
+
+# Raw claims files
+data/
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.parquet
+
+# Local environment
+.env
+.venv/
+__pycache__/
