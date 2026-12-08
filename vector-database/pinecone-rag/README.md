@@ -148,6 +148,10 @@ Screenshots of the chatbot running against the four contracts, with the default 
 
 ![Carrier filter set to Vertex, with the dispute resolution answer from the Vertex contract](images/04-carrier-filter.png)
 
+**5. A follow-up question.** After the Vertex answer, Carrier is set back to "All documents" and the follow-up "How does Nimbus handle dispute resolution compared to that?" is asked. The chatbot sends the last 3 exchanges along, noting that the earlier question searched only Vertex and which sources that answer cited. The answer contrasts Nimbus's binding arbitration in Dallas, Texas with the Vertex court process. Because only the current question is used for retrieval, this turn's passages are all Nimbus, and the model says so instead of re-checking the Vertex terms.
+
+![Follow-up comparing Nimbus's arbitration with the earlier Vertex answer](images/05-follow-up.png)
+
 ## Command line
 
 ```bash
