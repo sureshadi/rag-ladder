@@ -19,6 +19,7 @@ vector-database/
 ├── embeddings-app/
 ├── rag-app/
 └── pinecone-rag/
+SQLite/                Loads travel-insurance claims data from JSON into a local SQLite database
 .agents/skills/        Agent skills used while building the apps (see below)
 ```
 
@@ -104,6 +105,45 @@ cd vector-database/pinecone-rag
 
 It exits with code 1 if any file differs, so it can serve as a pass/fail check. It needs only the Pinecone API key, and it never writes to Pinecone or calls an embedding model.
 
+## Claims database (SQLite)
+
+[SQLite/](SQLite/) turns travel-insurance claims data from JSON files into a local SQLite database, `claims.db`, so it can be queried with SQL. It uses only Python's standard library (`sqlite3`, `json`), so there is nothing to install.
+
+The JSON files go in `SQLite/data/`, one file per table. Neither the data nor the database is committed, because claims data contains personal information. `SQLite/.gitignore` keeps `data/`, `*.db`, `*.csv`, `*.xlsx` and similar files out of git.
+
+```bash
+cd SQLite
+python3 load_claims.py                       # build or rebuild claims.db from data/*.json
+open -a "DB Browser for SQLite" claims.db    # browse it (macOS: brew install --cask db-browser-for-sqlite)
+```
+
+[schema.sql](SQLite/schema.sql) defines seven tables. Lists inside a record, such as a policy's exclusions or a claim's documents, become rows in their own table:
+
+| Table | Key | Links to | From |
+|---|---|---|---|
+| `customers` | `customer_id` | `policies` | `customers.json` |
+| `policies` | `policy_id` | `customers` | `policies.json` |
+| `policy_exclusions` | `policy_id`, `exclusion` | `policies` | the `exclusions` list in `policies.json` |
+| `claim_history` | `history_id` | `customers` | `claim_history.json` |
+| `test_claims` | `claim_id` | `customers`, `policies` | `test_claims.json` |
+| `claim_documents` | `claim_id`, `document` | `test_claims` | the `documents` list in `test_claims.json` |
+| `expected_decisions` | `claim_id` | `test_claims` | `expected_decisions.json` |
+
+Dates are stored as ISO text (`2026-08-01`), which SQLite's date functions understand, and amounts as whole US dollars. Category values such as `APPROVED` or `ESCALATE` are stored exactly as they appear in the files.
+
+Each run rebuilds the database from scratch. Foreign keys are enforced, so a record that points to a missing customer or policy stops the load with an error, and a record missing a field is reported by file and record number. The load runs in a temporary file, so a failed run leaves the previous `claims.db` unchanged.
+
+For example, to see each test claim's expected decision and its documents:
+
+```sql
+SELECT t.claim_id, t.transport_mode, t.amount_usd, e.expected_decision,
+       group_concat(d.document, ', ') AS documents
+FROM test_claims t
+JOIN expected_decisions e USING (claim_id)
+JOIN claim_documents d USING (claim_id)
+GROUP BY t.claim_id;
+```
+
 ## Tests
 
 Each app has unit tests that need no API keys or network. They use fake embeddings, fake models and, for pinecone-rag, an in-memory stand-in for Pinecone.
@@ -111,6 +151,13 @@ Each app has unit tests that need no API keys or network. They use fake embeddin
 ```bash
 cd vector-database/<app>
 .venv/bin/python -m unittest -v
+```
+
+The SQLite loader's tests use small made-up records, never the real claims data, and need no virtual environment:
+
+```bash
+cd SQLite
+python3 -m unittest -v
 ```
 
 ## Agent skills
