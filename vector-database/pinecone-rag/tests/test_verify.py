@@ -10,7 +10,7 @@ from unittest import mock
 
 import cli
 import store
-from fakes import FakeIndex
+from tests.fakes import FakeIndex
 
 NIMBUS = "Nimbus_Wireless_Acme_Agreement.pdf"
 SPEECH = "sotu_address_obama.txt"

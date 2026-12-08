@@ -193,4 +193,4 @@ Contract chunks start with a context line such as `Nimbus Wireless – Section 6
 python -m unittest -v
 ```
 
-Tests use an in-memory fake Pinecone index (`fakes.py`) and a mock chat model, so they need no keys or network. They don't prove the real Pinecone calls work; for that, run `cli.py ingest` and `cli.py ask` with real keys.
+The tests are in `tests/`; run them from this folder. They use an in-memory fake Pinecone index (`tests/fakes.py`) and a mock chat model, so they need no keys or network. They don't prove the real Pinecone calls work; for that, run `cli.py ingest` and `cli.py ask` with real keys.

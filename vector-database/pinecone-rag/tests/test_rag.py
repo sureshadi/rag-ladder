@@ -9,7 +9,7 @@ from unittest import mock
 import cli
 import rag
 import store
-from fakes import FakeIndex
+from tests.fakes import FakeIndex
 
 
 def make_store():
