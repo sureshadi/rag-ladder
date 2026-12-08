@@ -43,6 +43,40 @@ class AnswerTests(unittest.TestCase):
         middle = [m.content for m in llm.invoke.call_args.args[0][1:-1]]
         self.assertEqual(middle, ["q2", "a2", "q3", "a3", "q4", "a4"])  # last 3 turns only
 
+    def test_history_records_carrier_and_sources(self):
+        history = [
+            {"role": "user", "content": "dispute resolution?", "carrier": "Vertex"},
+            {"role": "assistant", "content": "King County courts [2].",
+             "sources": [{"where": "Vertex, Section 5. Billing"}, {"where": "Vertex, Section 9. General Terms"}]},
+        ]
+        messages = rag.history_messages(history)
+        self.assertEqual(messages[0].content, "[Searched only the Vertex contract] dispute resolution?")
+        self.assertEqual(
+            messages[1].content,
+            "King County courts [2].\n\nSources for this answer:\n"
+            "[1] Vertex, Section 5. Billing\n[2] Vertex, Section 9. General Terms",
+        )
+
+    def test_history_without_carrier_or_sources_is_unchanged(self):
+        history = [
+            {"role": "user", "content": "q", "carrier": None},
+            {"role": "assistant", "content": "Not found.", "sources": []},
+        ]
+        self.assertEqual([m.content for m in rag.history_messages(history)], ["q", "Not found."])
+
+    def test_prompt_says_old_citations_are_not_new_passages(self):
+        llm = mock_llm()
+        rag.answer_question(make_store(), llm, "q")
+        self.assertIn("Citation numbers in earlier answers refer to the sources listed under that answer",
+                      llm.invoke.call_args.args[0][0].content)
+
+    def test_history_turns_records_question_answer_carrier_and_sources(self):
+        answer = rag.answer_question(make_store(), mock_llm(), "What is the number one focus?", k=1)
+        user, assistant = rag.history_turns(answer, "Nimbus")
+        self.assertEqual(user, {"role": "user", "content": "What is the number one focus?", "carrier": "Nimbus"})
+        self.assertEqual(assistant["content"], "Jobs come first [1].")
+        self.assertEqual(assistant["sources"], [{"where": "speech.txt, chunk 1"}])
+
     def test_no_matches_still_answers(self):
         llm = mock_llm("I could not find that in the documents.")
         answer = rag.answer_question(store.Store(FakeIndex()), llm, "anything?")

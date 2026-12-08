@@ -22,7 +22,8 @@ PROMPT = ChatPromptTemplate.from_messages(
             "which come from the user's documents. Cite the passages you used like [1] or [2]. "
             "If the passages do not contain the answer, say you could not find it in the documents "
             "instead of guessing. Earlier conversation is included only to understand follow-up "
-            "questions.\n\nContext:\n{context}",
+            "questions. Citation numbers in earlier answers refer to the sources listed under "
+            "that answer, not to the numbered context passages here.\n\nContext:\n{context}",
         ),
         MessagesPlaceholder("history"),
         ("human", "{question}"),
@@ -51,14 +52,43 @@ def format_context(matches: list[Match]) -> str:
 
 
 def history_messages(history: list[dict] | None) -> list:
-    """Turn [{'role': 'user'|'assistant', 'content': ...}] into chat messages, last N turns."""
+    """Turn earlier turns into chat messages, last N turns only.
+
+    Each turn is {'role': 'user'|'assistant', 'content': ...}. Optional keys give the model the
+    context it needs to read the turn correctly:
+    - user 'carrier': the question searched only that carrier's contract;
+    - assistant 'sources': [{'where': ...}, ...], what the answer's [1], [2]... referred to.
+    Without them, a follow-up could mistake an earlier answer's [2] for the new passage [2].
+    """
     if not history:
         return []
-    recent = history[-HISTORY_TURNS * 2:]
+    messages = []
+    for item in history[-HISTORY_TURNS * 2:]:
+        content = item.get("content")
+        if not content:
+            continue
+        if item["role"] == "user":
+            if item.get("carrier"):
+                content = f"[Searched only the {item['carrier']} contract] {content}"
+            messages.append(HumanMessage(content))
+        else:
+            sources = item.get("sources") or []
+            if sources:
+                listed = "\n".join(f"[{i}] {s['where']}" for i, s in enumerate(sources, start=1))
+                content = f"{content}\n\nSources for this answer:\n{listed}"
+            messages.append(AIMessage(content))
+    return messages
+
+
+def history_turns(answer: Answer, carrier: str | None = None) -> list[dict]:
+    """The question and answer as history entries, with the carrier and sources recorded."""
     return [
-        HumanMessage(item["content"]) if item["role"] == "user" else AIMessage(item["content"])
-        for item in recent
-        if item.get("content")
+        {"role": "user", "content": answer.question, "carrier": carrier},
+        {
+            "role": "assistant",
+            "content": answer.text,
+            "sources": [{"where": describe_source(m)} for m in answer.sources],
+        },
     ]
 
 

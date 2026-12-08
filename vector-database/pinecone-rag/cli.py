@@ -143,7 +143,7 @@ def cmd_ask(kb: store.Store, args: argparse.Namespace) -> int:
             print(f"Error from OpenAI: {error}", file=sys.stderr)
             return False
         print(rag.format_answer(answer))
-        history += [{"role": "user", "content": question}, {"role": "assistant", "content": answer.text}]
+        history += rag.history_turns(answer, carrier)
         return True
 
     question = " ".join(args.question).strip()
