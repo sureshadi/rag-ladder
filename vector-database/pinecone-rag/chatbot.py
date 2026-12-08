@@ -122,7 +122,8 @@ for message in st.session_state.messages:
 question = st.chat_input("Ask a question about your documents")
 if question:
     history = list(st.session_state.messages)
-    st.session_state.messages.append({"role": "user", "content": question})
+    # The carrier is kept so later follow-ups know this question searched only one contract.
+    st.session_state.messages.append({"role": "user", "content": question, "carrier": carrier})
     with st.chat_message("user"):
         st.markdown(question)
 

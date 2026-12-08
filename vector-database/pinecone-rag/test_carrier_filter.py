@@ -102,6 +102,16 @@ class CliFilterTests(unittest.TestCase):
         self.assertIn("Unknown carrier 'Acme'", str(ctx.exception))
         self.assertIn("Harborline, Nimbus, Quillon, Vertex", str(ctx.exception))
 
+    def test_interactive_follow_up_sees_carrier_and_sources(self):
+        kb, _ = loaded_store()
+        questions = iter(["dispute resolution", "and the late fee?", ""])
+        with mock.patch("builtins.input", lambda prompt: next(questions)):
+            code, _, llm = self.run_cli(["ask", "--carrier", "vertex"], kb)
+        self.assertEqual(code, 0)
+        history = llm.invoke.call_args_list[1].args[0][1:-1]  # second call, between system and question
+        self.assertEqual(history[0].content, "[Searched only the Vertex contract] dispute resolution")
+        self.assertIn("Sources for this answer:\n[1] Vertex, Agreement VM-EA-27-1093", history[1].content)
+
     def test_no_carrier_option_means_no_filter(self):
         kb, index = loaded_store()
         code, out, _ = self.run_cli(["ask", "early", "termination", "fee"], kb)
@@ -140,6 +150,21 @@ class ChatbotFilterTests(unittest.TestCase):
         sources = at.session_state.messages[-1]["sources"]
         self.assertTrue(sources)
         self.assertTrue(all(s["where"].startswith("Vertex, ") for s in sources))
+
+    def test_follow_up_after_filtered_question_sees_carrier_and_sources(self):
+        at = AppTest.from_file(APP).run()
+        at.sidebar.selectbox(key="carrier").set_value("Vertex").run()
+        at.chat_input[0].set_value("provide me details of dispute resolution").run()
+        at.sidebar.selectbox(key="carrier").set_value("All documents").run()
+        at.chat_input[0].set_value("How does Nimbus handle dispute resolution compared to that?").run()
+        self.assertFalse(at.exception)
+        self.assertEqual(self.index.documents.search_filters[-1], None)
+        history = self.llm.invoke.call_args.args[0][1:-1]
+        self.assertEqual(history[0].content,
+                         "[Searched only the Vertex contract] provide me details of dispute resolution")
+        listed = history[1].content.split("Sources for this answer:\n")[1].splitlines()
+        self.assertTrue(listed)
+        self.assertTrue(all(line.startswith(f"[{i}] Vertex, ") for i, line in enumerate(listed, start=1)))
 
     def test_all_documents_sends_no_filter(self):
         at = AppTest.from_file(APP).run()
