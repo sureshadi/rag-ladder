@@ -21,6 +21,104 @@ cp .env.example .env     # add OPENAI_API_KEY and PINECONE_API_KEY
 
 A Pinecone API key comes from https://app.pinecone.io. The index `rag-docs` is created automatically on first use (serverless, aws us-east-1). Set `PINECONE_INDEX` in `.env` to use another name.
 
+## Example runs
+
+These are real runs against the four contracts in `../docs`, after `ingest`. Run them from this folder. The model's wording can differ slightly from run to run; the retrieved sources and scores stay the same. Each source line is shortened by the CLI.
+
+### 1. A question every contract answers
+
+```bash
+.venv/bin/python cli.py ask "when is the due date for payment"
+```
+
+```text
+Payment is due within 30 days of the invoice date for all four providers. [1][2][3][4]
+
+Sources:
+  [1] Nimbus, Agreement NW-BSA-2027-0418, Section 5. Billing and Payment, pages 1–2 (score 0.414): Nimbus Wireless – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated invo...
+  [2] Quillon, Agreement QW-ENT-2027-0201, Section 5. Billing and Payment, pages 1–2 (score 0.411): Quillon Wireless – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated inv...
+  [3] Vertex, Agreement VM-EA-27-1093, Section 5. Billing and Payment, pages 1–2 (score 0.399): Vertex Mobile – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated invoic...
+  [4] Harborline, Agreement HW-SMB-2027-0057, Section 5. Billing and Payment, pages 1–2 (score 0.380): Harborline Wireless – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated ...
+```
+
+The four retrieved chunks are the same section, "5. Billing and Payment", from each contract, so the answer covers all four carriers.
+
+### 2. When the default 4 chunks aren't enough
+
+```bash
+.venv/bin/python cli.py ask "provide me details of dispute resolution"
+```
+
+```text
+**Quillon Wireless — general dispute resolution:** The parties must first try to resolve the dispute through 30 days of good-faith negotiation between executives. If the dispute remains unresolved, the agreement identifies the state and federal courts in New York County, New York. New York law governs the agreement. [4]
+
+**Invoice disputes — Quillon, Nimbus, and Harborline:** Acme must dispute an invoice in writing within 60 days. Any undisputed amounts must still be paid on time. [1][2][3]
+
+I couldn’t find general dispute-resolution terms for Nimbus or Harborline in the provided documents.
+
+Sources:
+  [1] Quillon, Agreement QW-ENT-2027-0201, Section 5. Billing and Payment, pages 1–2 (score 0.253): Quillon Wireless – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated inv...
+  [2] Nimbus, Agreement NW-BSA-2027-0418, Section 5. Billing and Payment, pages 1–2 (score 0.240): Nimbus Wireless – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated invo...
+  [3] Harborline, Agreement HW-SMB-2027-0057, Section 5. Billing and Payment, pages 1–2 (score 0.237): Harborline Wireless – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated ...
+  [4] Quillon, Agreement QW-ENT-2027-0201, Section 9. General Terms, page 2 (score 0.237): Quillon Wireless – Section 9. General Terms 9. General Terms 9.1 Governing law. This Agreement is governed ...
+```
+
+Dispute terms are in each contract's "9. General Terms" section, but invoice disputes are also mentioned in "5. Billing and Payment". With the default `k` of 4, three of the slots go to Billing sections, and only Quillon's General Terms section is retrieved. The model says what it couldn't find rather than guessing. Examples 3 and 4 show two ways to fill the gap.
+
+### 3. Retrieving more chunks with `--k`
+
+```bash
+.venv/bin/python cli.py ask --k 8 "provide me details of dispute resolution"
+```
+
+```text
+### Dispute resolution by provider
+
+| Provider | Governing law | How disputes are resolved |
+|---|---|---|
+| **Quillon Wireless** | New York | The parties must first try to resolve the dispute through 30 days of good-faith negotiation between executives. The agreement specifies state and federal courts in New York County, New York. [4] |
+| **Nimbus Wireless** | Texas | Binding arbitration in Dallas, Texas, under the AAA Commercial Arbitration Rules. Class actions are waived. [8] |
+| **Harborline Wireless** | Ohio | Binding arbitration in Columbus, Ohio, under the AAA Commercial Arbitration Rules. Either party may use small claims court instead. [6] |
+| **Vertex Mobile** | Washington | State and federal courts in King County, Washington. Either party may request mediation first. [7] |
+
+**Invoice disputes:** All four agreements require Acme to dispute an invoice **in writing within 60 days**. Any undisputed amounts must still be paid on time. [1][2][3][5]
+
+Sources:
+  [1] Quillon, Agreement QW-ENT-2027-0201, Section 5. Billing and Payment, pages 1–2 (score 0.253): Quillon Wireless – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated inv...
+  [2] Nimbus, Agreement NW-BSA-2027-0418, Section 5. Billing and Payment, pages 1–2 (score 0.240): Nimbus Wireless – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated invo...
+  [3] Harborline, Agreement HW-SMB-2027-0057, Section 5. Billing and Payment, pages 1–2 (score 0.237): Harborline Wireless – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated ...
+  [4] Quillon, Agreement QW-ENT-2027-0201, Section 9. General Terms, page 2 (score 0.237): Quillon Wireless – Section 9. General Terms 9. General Terms 9.1 Governing law. This Agreement is governed ...
+  [5] Vertex, Agreement VM-EA-27-1093, Section 5. Billing and Payment, pages 1–2 (score 0.215): Vertex Mobile – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated invoic...
+  [6] Harborline, Agreement HW-SMB-2027-0057, Section 9. General Terms, page 2 (score 0.211): Harborline Wireless – Section 9. General Terms 9. General Terms 9.1 Governing law. This Agreement is govern...
+  [7] Vertex, Agreement VM-EA-27-1093, Section 9. General Terms, page 2 (score 0.201): Vertex Mobile – Section 9. General Terms 9. General Terms 9.1 Governing law. This Agreement is governed by ...
+  [8] Nimbus, Agreement NW-BSA-2027-0418, Section 9. General Terms, page 2 (score 0.182): Nimbus Wireless – Section 9. General Terms 9. General Terms 9.1 Governing law. This Agreement is governed b...
+```
+
+With 8 chunks, all four General Terms sections are retrieved, and the answer compares the carriers side by side. The model formats it as a Markdown table.
+
+### 4. Searching one contract with `--carrier`
+
+```bash
+.venv/bin/python cli.py ask --carrier vertex "provide me details of dispute resolution"
+```
+
+```text
+Searching only the Vertex contract.
+The Vertex Mobile agreement is governed by **Washington state law**. Disputes are handled in the **state or federal courts in King County, Washington**. Either party may request mediation first, but the agreement does not say mediation is required. [2]
+
+For **invoice disputes**, Acme must dispute the invoice **in writing within 60 days** and still pay any undisputed amounts on time. Payment is due within 30 days of the invoice date. [1]
+
+The agreement’s general notice provision requires written notices to be sent to the addresses listed in the agreement or to an updated address a party has provided in writing. [2]
+
+Sources:
+  [1] Vertex, Agreement VM-EA-27-1093, Section 5. Billing and Payment, pages 1–2 (score 0.215): Vertex Mobile – Section 5. Billing and Payment 5. Billing and Payment 5.1 Invoices. One consolidated invoic...
+  [2] Vertex, Agreement VM-EA-27-1093, Section 9. General Terms, page 2 (score 0.201): Vertex Mobile – Section 9. General Terms 9. General Terms 9.1 Governing law. This Agreement is governed by ...
+  [3] Vertex, Agreement VM-EA-27-1093, Section 4. Service Levels and Support, page 1 (score 0.121): Vertex Mobile – Section 4. Service Levels and Support 4. Service Levels and Support 4.1 Network availabilit...
+  [4] Vertex, Agreement VM-EA-27-1093, Section 3. Devices, page 1 (score 0.080): Vertex Mobile – Section 3. Devices 3. Devices 3.1 Device offer. Acme may buy devices on 36 monthly interest...
+```
+
+The filter limits the search to chunks whose `carrier` is `Vertex`, so all four slots come from that contract. The carrier name is case-insensitive; an unknown name lists the valid ones. The lower-scoring sources [3] and [4] aren't relevant, and the answer doesn't cite them.
+
 ## Chatbot
 
 ```bash
