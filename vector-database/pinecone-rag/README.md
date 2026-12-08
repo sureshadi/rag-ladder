@@ -128,6 +128,26 @@ streamlit run chatbot.py     # opens http://localhost:8501
 - **Sidebar:** upload files and click "Add to knowledge base", or load the sample docs from `../docs`. See which files are stored and delete them. Pick the model (`gpt-6.2-sol` or the stronger `gpt-6.2-astra`) and how many chunks to retrieve. Optionally pick a carrier to search only that contract (default: All documents).
 - **Chat:** answers cite the passages they used. Expand "Sources" to see file, page, chunk, score and text. The last 3 exchanges are sent along so follow-up questions make sense. Retrieval uses only the current question, so vague follow-ups ("tell me more") may find weaker passages.
 
+### Chatbot example runs
+
+Screenshots of the chatbot running against the four contracts, with the default settings (`gpt-6.2-sol`, 4 chunks). The model's wording can differ slightly from run to run.
+
+**1. On start.** The sidebar lists the four contracts in Pinecone (10 section chunks each) and the settings: model, chunks to retrieve, and the optional Carrier filter, set to "All documents".
+
+![Chatbot on start, with the four contracts and settings in the sidebar](images/01-start.png)
+
+**2. Asking a question.** "when is the due date for payment" is answered from all four contracts, with numbered citations.
+
+![Answer: payment is due within 30 days of the invoice date under all four agreements](images/02-payment-answer.png)
+
+**3. Checking the sources.** Expanding "Sources" shows each retrieved chunk: carrier, agreement number, section, pages, similarity score and the section text. All four are Section 5, Billing and Payment.
+
+![Sources panel with the Billing and Payment section of each contract](images/03-sources.png)
+
+**4. Searching one contract.** With Carrier set to Vertex, a note above the chat confirms the filter, and "provide me details of dispute resolution" is answered only from the Vertex contract: Washington law, King County courts, optional mediation.
+
+![Carrier filter set to Vertex, with the dispute resolution answer from the Vertex contract](images/04-carrier-filter.png)
+
 ## Command line
 
 ```bash
