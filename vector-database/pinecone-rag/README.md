@@ -36,9 +36,12 @@ python cli.py ingest notes.md report.pdf # upload specific files or folders
 python cli.py ask "What did the President say about jobs?"
 python cli.py ask                        # interactive mode
 python cli.py ask --carrier nimbus "What is the early termination fee?"   # one carrier only
+python cli.py verify                     # would ingest change any chunks? (uploads nothing)
 python cli.py list                       # files stored in Pinecone
 python cli.py delete notes.md            # remove a file
 ```
+
+**Verify:** `cli.py verify [files or folders]` (default `../docs`) chunks each file locally and compares the chunk IDs with what Pinecone stores. Each file is reported as `OK`, `DIFFERS` (with the IDs an ingest would add or remove), `NOT STORED` or `ERROR`. It exits with code 1 if anything differs, needs only `PINECONE_API_KEY`, and never writes to Pinecone or calls an embedding model.
 
 **Carrier filter:** `--carrier` (CLI) or the Carrier dropdown (chatbot) restricts the search to chunks whose `carrier` matches, using a Pinecone metadata filter. Case is ignored in the CLI; an unknown name lists the valid carriers. Non-contract documents are excluded while a carrier is selected.
 

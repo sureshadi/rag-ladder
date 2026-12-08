@@ -113,6 +113,28 @@ def iter_files(paths: Iterable[Path]) -> list[Path]:
 # ---------- Pinecone ----------
 
 @dataclass
+class FileCheck:
+    """Local chunking of one file compared with what Pinecone stores for it."""
+
+    name: str
+    local_ids: list[str]
+    stored_ids: list[str]
+    error: str | None = None  # the file could not be chunked locally
+
+    @property
+    def missing(self) -> list[str]:  # would be added by an ingest
+        return sorted(set(self.local_ids) - set(self.stored_ids))
+
+    @property
+    def extra(self) -> list[str]:  # would be removed by an ingest
+        return sorted(set(self.stored_ids) - set(self.local_ids))
+
+    @property
+    def ok(self) -> bool:
+        return self.error is None and not self.missing and not self.extra
+
+
+@dataclass
 class Match:
     id: str
     score: float
@@ -232,6 +254,26 @@ class Store:
     def file_ids(self, name: str) -> list[str]:
         """IDs of all chunks of a file."""
         return sorted(doc_id for doc_id, file in self.chunk_files().items() if file == name)
+
+    def stored_ids_by_file(self) -> dict[str, list[str]]:
+        """File name -> sorted chunk IDs stored in Pinecone."""
+        grouped: dict[str, list[str]] = {}
+        for doc_id, file in self.chunk_files().items():
+            grouped.setdefault(file, []).append(doc_id)
+        return {file: sorted(ids) for file, ids in sorted(grouped.items())}
+
+    def verify_files(self, files: list[tuple[str, bytes]]) -> list[FileCheck]:
+        """Chunk each file locally and compare with Pinecone. Reads only; uploads nothing."""
+        stored = self.stored_ids_by_file()
+        checks = []
+        for name, data in files:
+            try:
+                local_ids = [r["_id"] for r in chunk_file(name, data)]
+                error = None if local_ids else "no text found"
+            except ValueError as problem:
+                local_ids, error = [], str(problem)
+            checks.append(FileCheck(name, local_ids, stored.get(name, []), error))
+        return checks
 
     def list_sources(self) -> dict[str, int]:
         """File name -> number of chunks stored."""
