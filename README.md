@@ -54,6 +54,15 @@ Keep keys in `.env`, which git ignores. Never put real keys in `.env.example`, b
 3. **Retrieve.** A question is embedded the same way, and the closest chunks are found (4 by default). In pinecone-rag, an optional carrier filter limits the search to one contract.
 4. **Generate.** The chunks and the question go to the OpenAI model. It is told to answer only from those chunks, cite them like `[1]`, and say so when the answer isn't there.
 
+**Follow-up questions (pinecone-rag).** The chatbot and the interactive `python cli.py ask` mode send the last 3 exchanges along with each question, so a follow-up such as "How does Nimbus handle dispute resolution compared to that?" makes sense. Each earlier exchange carries two extra details:
+
+- **The carrier filter**, if one was used. The question is marked like `[Searched only the Vertex contract] provide me details of dispute resolution`.
+- **The sources the earlier answer cited**, listed under it.
+
+Without these, the model couldn't tell which contract an earlier answer covered. It also read the earlier answer's `[2]` as the new passage `[2]`. In testing, that made it claim its correct Vertex answer had "misstated Nimbus's dispute terms". The prompt now also says that citation numbers in earlier answers refer to that answer's own sources.
+
+Retrieval still uses only the current question. A follow-up as vague as "what about Nimbus?" can therefore fetch the wrong section, so name the topic in a follow-up. [Chatbot example 5](vector-database/pinecone-rag/README.md#chatbot-example-runs) shows a follow-up working.
+
 ## Contract chunking (pinecone-rag)
 
 Contracts are written in numbered sections, and a question is usually about one of them, such as "What is the early termination fee?". Cutting a contract every 500 characters would separate a clause from its section header and mix neighbouring sections. pinecone-rag therefore gives each section its own chunk. It uses this for any PDF with at least three numbered headers in sequence (`1.`, `2.`, `3.`, …), and fixed-size chunks for everything else.
