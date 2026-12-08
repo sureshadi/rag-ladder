@@ -53,7 +53,7 @@ Both accept up to 8192 tokens of input and support `--dimensions`.
 
 ## Tests
 
-The tests use a fake OpenAI client, so they need no API key or network:
+The tests are in `tests/`; run them from this folder. They use a fake OpenAI client, so they need no API key or network:
 
 ```bash
 python -m unittest -v

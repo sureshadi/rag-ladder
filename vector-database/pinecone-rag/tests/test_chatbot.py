@@ -10,9 +10,9 @@ from streamlit.testing.v1 import AppTest
 
 import rag
 import store
-from fakes import FakeIndex
+from tests.fakes import FakeIndex
 
-APP = str(Path(__file__).resolve().parent / "chatbot.py")
+APP = str(Path(__file__).resolve().parent.parent / "chatbot.py")
 
 
 class ChatbotTests(unittest.TestCase):

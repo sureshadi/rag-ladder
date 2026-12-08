@@ -6,8 +6,8 @@ from unittest import mock
 import contract_chunker as cc
 import rag
 import store
-from fakes import FakeIndex
-from test_store import make_pdf
+from tests.fakes import FakeIndex
+from tests.test_store import make_pdf
 
 # file -> (carrier, full carrier name used in the context line, agreement number)
 CONTRACTS = {

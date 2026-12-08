@@ -1,3 +1,13 @@
 # Streamlit agent skills (environment-specific symlinks)
 .agents/skills/developing-with-streamlit
 .claude/skills/developing-with-streamlit
+
+# Safety net for every folder, including new ones without their own .gitignore.
+# This repo is public: never commit API keys or local environments.
+.env
+.venv/
+__pycache__/
+.DS_Store
+
+# Temporary files from the Playwright browser tool
+.playwright-mcp/

@@ -20,8 +20,11 @@ vector-database/
 ├── rag-app/
 └── pinecone-rag/
 SQLite/                Loads travel-insurance claims data from JSON into a local SQLite database
+run_tests.sh           Runs every app's tests and prints a summary
 .agents/skills/        Agent skills used while building the apps (see below)
 ```
+
+Each app keeps its code at the top of its folder and its unit tests in a `tests/` folder inside it.
 
 ## Getting started
 
@@ -155,7 +158,15 @@ GROUP BY t.claim_id;
 
 ## Tests
 
-Each app has unit tests that need no API keys or network. They use fake embeddings, fake models and, for pinecone-rag, an in-memory stand-in for Pinecone.
+Each app has unit tests in its `tests/` folder. They need no API keys or network: they use fake embeddings, fake models and, for pinecone-rag, an in-memory stand-in for Pinecone (`tests/fakes.py`).
+
+To run every app's tests at once, from the repository root (each app's `.venv` must be set up first, as in Getting started):
+
+```bash
+./run_tests.sh
+```
+
+It runs each app with its own virtual environment, prints one line per app, and exits with code 1 if any app fails or has no `.venv`. To run one app's tests:
 
 ```bash
 cd vector-database/<app>

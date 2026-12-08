@@ -51,7 +51,7 @@ The document has one paragraph per line, so `\n` is tried first and short paragr
 
 ## Tests
 
-Tests use fake embeddings and a fake chat model, so they need no API key or network. The chunking tests run on the real document.
+The tests are in `tests/`; run them from this folder. They use fake embeddings and a fake chat model, so they need no API key or network. The chunking tests run on the real document.
 
 ```bash
 python -m unittest -v
