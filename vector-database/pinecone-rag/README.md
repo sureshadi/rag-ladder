@@ -3,7 +3,9 @@
 Upload `.txt`, `.md` or PDF files, store their chunks in Pinecone, and ask questions about them, either in a local browser chatbot or from the command line.
 
 ```
-file ─► split (500 chars) ─► Pinecone index "rag-docs" (Pinecone embeds the text: llama-text-embed-v2)
+file ─► split ─► Pinecone index "rag-docs" (Pinecone embeds the text: llama-text-embed-v2)
+          ├─ contract PDFs (numbered sections): one chunk per section
+          └─ everything else: 500-character chunks
 question ─► Pinecone search (top k chunks) ─► OpenAI gpt-6.2-sol answers from them, citing [1], [2]...
 ```
 
