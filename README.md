@@ -40,7 +40,7 @@ Then follow that app's README:
 
 - **embeddings-app:** `python embed.py "The quick brown fox"`
 - **rag-app:** `python rag.py "What did the President say about jobs?"`
-- **pinecone-rag:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `streamlit run chatbot.py`
+- **pinecone-rag:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `streamlit run chatbot.py`. `python cli.py verify` checks whether an ingest would change anything, without uploading.
 
 Keep keys in `.env`, which git ignores. Never put real keys in `.env.example`, because that file is committed.
 
@@ -82,6 +82,27 @@ Every section chunk stores this metadata, under a deterministic ID built from th
 Citations then read like *Vertex, Agreement VM-EA-27-1093, Section 5. Billing and Payment, pages 1–2*.
 
 **Carrier filter:** `python cli.py ask --carrier nimbus "…"`, or the Carrier dropdown in the chatbot, searches only that carrier's contract. It's applied as a Pinecone metadata filter on `carrier`. Documents without a carrier, such as the speech, are left out while a carrier is selected.
+
+## Checking what an ingest would change
+
+Chunk IDs are deterministic (`nimbus-s06`, `sotu_address_obama.txt#42`), so re-ingesting an unchanged file overwrites the same chunks and the chunk count stays the same. To confirm this without uploading anything, run:
+
+```bash
+cd vector-database/pinecone-rag
+.venv/bin/python cli.py verify                 # every file in ../docs
+.venv/bin/python cli.py verify notes.md a.pdf  # specific files or folders
+```
+
+`verify` chunks each file locally and compares the chunk IDs with what Pinecone stores, which is stricter than comparing counts. It reports each file as:
+
+| Status | Meaning |
+|---|---|
+| `OK` | Pinecone already has exactly these chunks; an ingest would change nothing |
+| `DIFFERS` | Lists the chunk IDs an ingest would add or remove |
+| `NOT STORED` | The file isn't in Pinecone yet |
+| `ERROR` | The file couldn't be read or chunked |
+
+It exits with code 1 if any file differs, so it can serve as a pass/fail check. It needs only the Pinecone API key, and it never writes to Pinecone or calls an embedding model.
 
 ## Tests
 
