@@ -1,12 +1,11 @@
 """Local document chatbot: upload files to Pinecone and ask questions about them.
 
-Run with:  streamlit run chatbot.py
+Run from the pinecone-rag folder:  python -m streamlit run chatbot/app.py
 """
 
 import streamlit as st
 
-import rag
-import store
+from pinecone_rag import rag, store
 
 ALL_DOCUMENTS = "All documents"
 

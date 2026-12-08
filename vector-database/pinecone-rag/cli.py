@@ -17,8 +17,7 @@ import argparse
 import sys
 from pathlib import Path
 
-import rag
-import store
+from pinecone_rag import rag, store
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

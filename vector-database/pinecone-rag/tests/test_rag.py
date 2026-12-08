@@ -7,8 +7,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 import cli
-import rag
-import store
+from pinecone_rag import rag
+from pinecone_rag import store
 from tests.fakes import FakeIndex
 
 

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pinecone-rag"
+version = "0.1.0"
+description = "RAG over documents stored in Pinecone, with a command line and a Streamlit chatbot"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pinecone>=10.3",
+    "langchain-openai>=1.8",
+    "langchain-text-splitters>=1.2",
+    "streamlit>=1.68",
+    "pypdf>=7.0",
+    "python-dotenv>=1.0",
+]
+
+[tool.setuptools]
+# Only the library is packaged; cli.py, chatbot/ and tests/ use it from this folder.
+packages = ["pinecone_rag"]

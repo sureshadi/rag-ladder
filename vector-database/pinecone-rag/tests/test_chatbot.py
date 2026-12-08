@@ -8,11 +8,11 @@ from unittest import mock
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-import rag
-import store
+from pinecone_rag import rag
+from pinecone_rag import store
 from tests.fakes import FakeIndex
 
-APP = str(Path(__file__).resolve().parent.parent / "chatbot.py")
+APP = str(Path(__file__).resolve().parent.parent / "chatbot" / "app.py")
 
 
 class ChatbotTests(unittest.TestCase):

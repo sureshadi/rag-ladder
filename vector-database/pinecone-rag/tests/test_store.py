@@ -4,7 +4,7 @@ import os
 import unittest
 from unittest import mock
 
-import store
+from pinecone_rag import store
 from tests.fakes import FakeIndex
 
 
@@ -205,6 +205,24 @@ class EnsureIndexTests(unittest.TestCase):
     def test_missing_keys(self):
         with mock.patch.dict(os.environ, {"OPENAI_API_KEY": "x"}, clear=True), mock.patch.object(store, "load_dotenv"):
             self.assertEqual(store.missing_keys(), ["PINECONE_API_KEY"])
+
+
+class PathTests(unittest.TestCase):
+    """store.py lives inside the pinecone_rag package; its paths must still point outside it."""
+
+    def test_project_dir_is_the_app_folder(self):
+        self.assertEqual(store.PROJECT_DIR.name, "pinecone-rag")
+        self.assertTrue((store.PROJECT_DIR / "cli.py").is_file())
+
+    def test_docs_dir_finds_the_contracts(self):
+        pdfs = sorted(p.name for p in store.DOCS_DIR.glob("*.pdf"))
+        self.assertEqual(len(pdfs), 4)
+        self.assertIn("Nimbus_Wireless_Acme_Agreement.pdf", pdfs)
+
+    def test_env_file_is_loaded_from_the_app_folder(self):
+        with mock.patch.object(store, "load_dotenv") as load:
+            store.missing_keys()
+        load.assert_called_once_with(store.PROJECT_DIR / ".env")
 
 
 if __name__ == "__main__":
