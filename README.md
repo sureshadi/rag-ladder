@@ -195,6 +195,8 @@ JOIN claim_documents d USING (claim_id)
 GROUP BY t.claim_id;
 ```
 
+[SQLite/README.md](SQLite/README.md) shows how to run queries (terminal, DB Browser or Python), how to check a load, and more example queries.
+
 ## Tests
 
 Each app has unit tests in its `tests/` folder. They need no API keys or network: they use fake embeddings, fake models and, for pinecone-rag, an in-memory stand-in for Pinecone (`tests/fakes.py`).
