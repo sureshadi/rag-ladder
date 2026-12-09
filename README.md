@@ -24,6 +24,7 @@ vector-database/
 │   └── tests/
 └── pinecone-rag/
     ├── pinecone_rag/        Python package shared by the CLI and the chatbot:
+    │   ├── config.py          Settings read from .env, with defaults and checks
     │   ├── store.py           Pinecone storage (chunk, upsert, search, list, delete)
     │   ├── contract_chunker.py  One chunk per contract section
     │   └── rag.py             Retrieve, then generate a cited answer
@@ -63,16 +64,39 @@ Then follow that app's README:
 
 Keep keys in `.env`, which git ignores. Never put real keys in `.env.example`, because that file is committed.
 
+## Configuration (pinecone-rag)
+
+Besides the API keys, pinecone-rag reads these settings from its `.env`, so they can change without touching the code. All are optional and default to the values below. `pinecone_rag/config.py` reads and checks them, and `.env.example` lists them commented out.
+
+| Group | Setting | Default |
+|---|---|---|
+| Models | `OPENAI_MODELS` (offered in the chatbot and `--model`) | `gpt-6.2-sol,gpt-6.2-astra` |
+| | `OPENAI_MODEL` (default; must be in the list) | `gpt-6.2-sol` |
+| Retrieval | `RAG_TOP_K` (chunks per question, 1–10) | `4` |
+| | `RAG_HISTORY_TURNS` (earlier exchanges sent with a follow-up, `0` = none) | `3` |
+| Chunking | `CHUNK_SIZE` (characters, non-contract files) | `500` |
+| | `CHUNK_OVERLAP` (must be smaller than `CHUNK_SIZE`) | `50` |
+| Pinecone | `PINECONE_INDEX` | `rag-docs` |
+| | `PINECONE_NAMESPACE` | `__default__` |
+| Docs folder | `DOCS_DIR` (default for `ingest`, `verify` and "Load sample docs") | `../docs` |
+
+- **Re-ingest after changing chunking.** The new sizes apply only to files uploaded afterwards; `python cli.py verify` shows which stored files differ. Contracts are always one chunk per section.
+- **The command line and chatbot still override.** `--k`, `--model` and the sidebar controls beat the `.env` defaults, and a variable set in the shell beats `.env`.
+- **Bad values stop the app** with a plain message, such as `Bad setting in .env: CHUNK_SIZE must be a whole number, got 'big'`.
+- **The tests always use the defaults**, whatever `.env` says.
+
+embeddings-app and rag-app keep their settings in the code. See pinecone-rag's [Configuration](vector-database/pinecone-rag/README.md#configuration) section for details.
+
 ## How the RAG apps work
 
 1. **Chunk.** Documents are split into chunks, using one of two strategies:
-   - **Fixed-size chunks** (both apps): at most 500 characters, with 50 characters of overlap. The splitter (LangChain's `RecursiveCharacterTextSplitter`) tries line breaks first, then sentence ends, then spaces.
+   - **Fixed-size chunks** (both apps): at most 500 characters, with 50 characters of overlap (`CHUNK_SIZE` / `CHUNK_OVERLAP` in pinecone-rag). The splitter (LangChain's `RecursiveCharacterTextSplitter`) tries line breaks first, then sentence ends, then spaces.
    - **Section chunks** (pinecone-rag, contract PDFs): one chunk per top-level section, described below.
 2. **Embed and store.** Each chunk becomes a vector and goes into FAISS or Pinecone.
-3. **Retrieve.** A question is embedded the same way, and the closest chunks are found (4 by default). In pinecone-rag, an optional carrier filter limits the search to one contract.
+3. **Retrieve.** A question is embedded the same way, and the closest chunks are found (4 by default; `RAG_TOP_K` in pinecone-rag). In pinecone-rag, an optional carrier filter limits the search to one contract.
 4. **Generate.** The chunks and the question go to the OpenAI model. It is told to answer only from those chunks, cite them like `[1]`, and say so when the answer isn't there.
 
-**Follow-up questions (pinecone-rag).** The chatbot and the interactive `python cli.py ask` mode send the last 3 exchanges along with each question, so a follow-up such as "How does Nimbus handle dispute resolution compared to that?" makes sense. Each earlier exchange carries two extra details:
+**Follow-up questions (pinecone-rag).** The chatbot and the interactive `python cli.py ask` mode send the last 3 exchanges (`RAG_HISTORY_TURNS`) along with each question, so a follow-up such as "How does Nimbus handle dispute resolution compared to that?" makes sense. Each earlier exchange carries two extra details:
 
 - **The carrier filter**, if one was used. The question is marked like `[Searched only the Vertex contract] provide me details of dispute resolution`.
 - **The sources the earlier answer cited**, listed under it.
