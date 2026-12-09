@@ -76,7 +76,8 @@ def chunk_file(name: str, data: bytes) -> list[dict]:
     """Split a file into Pinecone documents.
 
     PDFs with numbered top-level sections ("1. Term and Renewal", ...) get one chunk per
-    section (see contract_chunker.py). Everything else is split into 500-character chunks:
+    section (see contract_chunker.py). Everything else is split into chunks of up to
+    CHUNK_SIZE characters with CHUNK_OVERLAP overlap (500 and 50 unless set in .env):
     {_id: '<file>#<n>', chunk_text, file, chunk[, page]}.
     """
     if Path(name).suffix.lower() == ".pdf":
