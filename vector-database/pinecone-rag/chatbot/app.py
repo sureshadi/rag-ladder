@@ -5,11 +5,15 @@ Run from the pinecone-rag folder:  python -m streamlit run chatbot/app.py
 
 import streamlit as st
 
-from pinecone_rag import rag, store
+st.set_page_config(page_title="Document chatbot", layout="wide")
+
+try:
+    from pinecone_rag import config, rag, store
+except ValueError as error:  # config.ConfigError: a setting in .env has a bad value
+    st.error(f"Bad setting in .env: {error}")
+    st.stop()
 
 ALL_DOCUMENTS = "All documents"
-
-st.set_page_config(page_title="Document chatbot", layout="wide")
 st.title("Chat with your documents")
 
 missing = store.missing_keys()
@@ -80,8 +84,13 @@ with st.sidebar:
             st.rerun()
 
     st.header("Settings")
-    model = st.selectbox("Model", rag.CHAT_MODELS, help="gpt-6.2-sol is cheaper; gpt-6.2-astra is the strongest")
-    k = st.slider("Chunks to retrieve", 1, 10, rag.DEFAULT_K)
+    model = st.selectbox(
+        "Model",
+        rag.CHAT_MODELS,
+        index=rag.CHAT_MODELS.index(rag.DEFAULT_MODEL),
+        help="Set the list with OPENAI_MODELS and the default with OPENAI_MODEL in .env",
+    )
+    k = st.slider("Chunks to retrieve", 1, config.MAX_TOP_K, rag.DEFAULT_K)
     try:
         carriers = kb.list_carriers()
     except Exception as error:

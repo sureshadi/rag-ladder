@@ -19,13 +19,35 @@ pip install -r requirements.txt   # installs the pinecone_rag package (editable)
 cp .env.example .env     # add OPENAI_API_KEY and PINECONE_API_KEY
 ```
 
-A Pinecone API key comes from https://app.pinecone.io. The index `rag-docs` is created automatically on first use (serverless, aws us-east-1). Set `PINECONE_INDEX` in `.env` to use another name.
+A Pinecone API key comes from https://app.pinecone.io. The index `rag-docs` is created automatically on first use (serverless, aws us-east-1).
+
+### Configuration
+
+Besides the two keys, these settings can be changed in `.env` without touching the code. All are optional; `.env.example` lists them with their defaults, and `pinecone_rag/config.py` reads them.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `OPENAI_MODELS` | `gpt-6.2-sol,gpt-6.2-astra` | Models offered in the chatbot dropdown and by `--model` |
+| `OPENAI_MODEL` | `gpt-6.2-sol` | Default model; must be in `OPENAI_MODELS` |
+| `RAG_TOP_K` | `4` | Chunks retrieved per question (1–10); `--k` and the chatbot slider override it |
+| `RAG_HISTORY_TURNS` | `3` | Earlier question/answer pairs sent with a follow-up (`0` = none) |
+| `CHUNK_SIZE` | `500` | Characters per chunk for non-contract files |
+| `CHUNK_OVERLAP` | `50` | Characters shared by neighbouring chunks; must be smaller than `CHUNK_SIZE` |
+| `PINECONE_INDEX` | `rag-docs` | Index name; a new name creates a new, empty index |
+| `PINECONE_NAMESPACE` | `__default__` | Namespace inside the index, to keep separate sets of documents |
+| `DOCS_DIR` | `../docs` | Default folder for `ingest`, `verify` and "Load sample docs"; relative to this folder |
+
+- **Re-ingest after changing chunking.** `CHUNK_SIZE` and `CHUNK_OVERLAP` only affect files uploaded afterwards; `verify` shows which stored files differ. Contracts are always one chunk per section.
+- **Shell variables win.** A variable already set in the shell overrides `.env`.
+- **Bad values stop the app.** For example `CHUNK_SIZE=big` prints `Bad setting in .env: CHUNK_SIZE must be a whole number, got 'big'`.
+- **The tests ignore `.env` settings.** They always use the defaults.
 
 ## Project layout
 
 ```
 pinecone-rag/
 ├── pinecone_rag/           The library, shared by the command line and the chatbot
+│   ├── config.py           Settings read from .env, with defaults and checks
 │   ├── store.py            Pinecone storage: load and chunk files, upsert, search, list, delete
 │   ├── contract_chunker.py One chunk per numbered top-level section for contract PDFs
 │   └── rag.py              Retrieve, then generate an answer with OpenAI, citing the passages
@@ -192,7 +214,7 @@ python cli.py delete notes.md            # remove a file
 | Setting | Value |
 |---|---|
 | Chunking (contracts) | PDFs with numbered sections (`1. Term and Renewal`, ...): one chunk per top-level section, see `pinecone_rag/contract_chunker.py` |
-| Chunking (other files) | `RecursiveCharacterTextSplitter`, 500 chars, 50 overlap, separators `["\n", ". ", " ", ""]` |
+| Chunking (other files) | `RecursiveCharacterTextSplitter`, 500 chars, 50 overlap (`CHUNK_SIZE`, `CHUNK_OVERLAP`), separators `["\n", ". ", " ", ""]` |
 | Index | Pinecone document index; field `chunk_text` with built-in embedding + full-text search |
 | Contract record | `_id` = `<carrier>-s<NN>` (e.g. `nimbus-s06`); `chunk_text` (context line + section), `carrier`, `agreement_no`, `effective_date` (ISO), `file`, `section_number`, `section_title`, `page_start`, `page_end`, `text` |
 | Other record | `_id` = `<file>#<n>`; `chunk_text`, `file`, `chunk`, and `page` for PDFs |

@@ -16,17 +16,17 @@ from typing import Callable, Iterable
 from dotenv import load_dotenv
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-# This file is in pinecone-rag/pinecone_rag/; .env lives in pinecone-rag/ and docs/ beside it.
-PROJECT_DIR = Path(__file__).resolve().parent.parent
-DOCS_DIR = PROJECT_DIR.parent / "docs"
+from .config import PROJECT_DIR, SETTINGS
 
-INDEX_NAME = os.environ.get("PINECONE_INDEX", "rag-docs")
-NAMESPACE = "__default__"
+# Changeable in .env (see config.py): docs folder, index, namespace, chunk size and overlap.
+DOCS_DIR = SETTINGS["docs_dir"]
+INDEX_NAME = SETTINGS["index_name"]
+NAMESPACE = SETTINGS["namespace"]
 CLOUD, REGION = "aws", "us-east-1"
 TEXT_FIELD = "chunk_text"
 
-CHUNK_SIZE = 500
-CHUNK_OVERLAP = 50
+CHUNK_SIZE = SETTINGS["chunk_size"]
+CHUNK_OVERLAP = SETTINGS["chunk_overlap"]
 # Split on line breaks first; fall back to sentences, then words, for long paragraphs.
 SEPARATORS = ["\n", ". ", " ", ""]
 

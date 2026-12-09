@@ -17,7 +17,10 @@ import argparse
 import sys
 from pathlib import Path
 
-from pinecone_rag import rag, store
+try:
+    from pinecone_rag import rag, store
+except ValueError as error:  # config.ConfigError: a setting in .env has a bad value
+    sys.exit(f"Bad setting in .env: {error}")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
