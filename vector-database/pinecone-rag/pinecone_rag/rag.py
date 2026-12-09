@@ -7,12 +7,14 @@ from dataclasses import dataclass
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
+from .config import SETTINGS
 from .store import Match, Store
 
-CHAT_MODELS = ("gpt-6.2-sol", "gpt-6.2-astra")  # lower cost first; astra is the strongest
-DEFAULT_MODEL = CHAT_MODELS[0]
-DEFAULT_K = 4
-HISTORY_TURNS = 3  # earlier question/answer pairs passed to the model for follow-ups
+# Changeable in .env (see config.py).
+CHAT_MODELS = SETTINGS["chat_models"]
+DEFAULT_MODEL = SETTINGS["default_model"]
+DEFAULT_K = SETTINGS["top_k"]
+HISTORY_TURNS = SETTINGS["history_turns"]  # earlier question/answer pairs passed to the model for follow-ups
 
 PROMPT = ChatPromptTemplate.from_messages(
     [
@@ -60,7 +62,7 @@ def history_messages(history: list[dict] | None) -> list:
     - assistant 'sources': [{'where': ...}, ...], what the answer's [1], [2]... referred to.
     Without them, a follow-up could mistake an earlier answer's [2] for the new passage [2].
     """
-    if not history:
+    if not history or HISTORY_TURNS <= 0:  # history[-0:] would be the whole list
         return []
     messages = []
     for item in history[-HISTORY_TURNS * 2:]:
