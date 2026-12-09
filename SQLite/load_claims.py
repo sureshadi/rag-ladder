@@ -13,6 +13,8 @@ import os
 import sqlite3
 from pathlib import Path
 
+import config
+
 HERE = Path(__file__).resolve().parent
 SCHEMA = HERE / "schema.sql"
 
@@ -99,7 +101,8 @@ def build(data_dir: Path, db_path: Path) -> dict[str, int]:
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--data", type=Path, default=HERE / "data")
-    parser.add_argument("--db", type=Path, default=HERE / "claims.db")
+    parser.add_argument("--db", type=Path, default=config.claims_db(),
+                        help="output file (default %(default)s, from CLAIMS_DB in .env)")
     args = parser.parse_args()
 
     counts = build(args.data, args.db)

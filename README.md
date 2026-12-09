@@ -35,12 +35,15 @@ vector-database/
     └── pyproject.toml       Package definition and dependencies
 SQLite/                      Loads travel-insurance claims data from JSON into a local SQLite database
 ├── load_claims.py, schema.sql
+├── claims_sql.py            Plain-English questions -> read-only SQL (text-to-SQL)
+├── config.py                Chatbot settings read from SQLite/.env
+├── chatbot/app.py           Streamlit chatbot for the claims database
 └── tests/
 run_tests.sh                 Runs every app's tests and prints a summary
 .agents/skills/              Agent skills used while building the apps (see below)
 ```
 
-Every app keeps its unit tests in a `tests/` folder. embeddings-app, rag-app and SQLite are each a single script. pinecone-rag is larger, so its shared code is a Python package, `pinecone_rag`. `pip install -r requirements.txt` installs that package in editable mode, alongside its dependencies. Run its commands from the `pinecone-rag` folder, and start the chatbot with `python -m streamlit run chatbot/app.py`. Its [Project layout](vector-database/pinecone-rag/README.md#project-layout) section has the details.
+Every app keeps its unit tests in a `tests/` folder. embeddings-app and rag-app are each a single script; SQLite has a loader script plus a small chatbot. pinecone-rag is larger, so its shared code is a Python package, `pinecone_rag`. `pip install -r requirements.txt` installs that package in editable mode, alongside its dependencies. Run its commands from the `pinecone-rag` folder, and start the chatbot with `python -m streamlit run chatbot/app.py`. Its [Project layout](vector-database/pinecone-rag/README.md#project-layout) section has the details.
 
 ## Getting started
 
@@ -158,7 +161,7 @@ It exits with code 1 if any file differs, so it can serve as a pass/fail check. 
 
 ## Claims database (SQLite)
 
-[SQLite/](SQLite/) turns travel-insurance claims data from JSON files into a local SQLite database, `claims.db`, so it can be queried with SQL. It uses only Python's standard library (`sqlite3`, `json`), so there is nothing to install.
+[SQLite/](SQLite/) turns travel-insurance claims data from JSON files into a local SQLite database, `claims.db`, so it can be queried with SQL. The loader uses only Python's standard library (`sqlite3`, `json`), so it needs nothing installed.
 
 The JSON files go in `SQLite/data/`, one file per table. Neither the data nor the database is committed, because claims data contains personal information. `SQLite/.gitignore` keeps `data/`, `*.db`, `*.csv`, `*.xlsx` and similar files out of git.
 
@@ -196,6 +199,8 @@ GROUP BY t.claim_id;
 ```
 
 [SQLite/README.md](SQLite/README.md) shows how to run queries (terminal, DB Browser or Python), how to check a load, and more example queries.
+
+**Plain-English questions.** A Streamlit chatbot (`python -m streamlit run chatbot/app.py` from `SQLite/`, after `pip install -r requirements.txt` and adding `OPENAI_API_KEY` to `SQLite/.env`) turns a question such as "Which test claims are over $1,000?" into SQL and answers with text, a table and the SQL it ran. It opens the database read-only, and an SQLite authorizer refuses anything but reading. Customer names, emails, phone numbers and birth dates are hidden, so they never reach OpenAI. See [Ask in plain English](SQLite/README.md#ask-in-plain-english-chatbot). Its models, follow-up history, row limits, query time limit and database file can be set in `SQLite/.env` ([Configuration](SQLite/README.md#configuration)); the hidden columns and read-only rules stay in code.
 
 ## Tests
 
