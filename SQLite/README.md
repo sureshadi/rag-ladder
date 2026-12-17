@@ -267,6 +267,16 @@ cp .env.example .env                # then add your OPENAI_API_KEY
 python -m streamlit run chatbot/app.py
 ```
 
+Or, with [uv](https://docs.astral.sh/uv/), replace the `venv` and `pip` lines:
+
+```bash
+uv venv --python 3.12
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+A uv environment has no `pip` of its own, so add packages with `uv pip install <package>`. The first start can be slower than later ones.
+
 It opens at http://localhost:8501. The sidebar has the model (`gpt-6.2-sol` by default, or `gpt-6.2-astra`), a "Show SQL" toggle, sample questions to click and "Clear chat". Follow-ups work, because the last 3 questions and their SQL are sent along: "Now only the ones expected to be escalated" narrows the previous answer.
 
 **How it answers:** [claims_sql.py](claims_sql.py) sends the question, the table definitions and some notes (date format, `APPROVED` vs `APPROVE`, and so on) to the model, which replies with one SQL query. The app runs it, and a second call writes the answer from the rows. If the query fails, the error goes back to the model once so it can fix the query. Questions the data can't answer get a short explanation instead of a query.
