@@ -162,7 +162,7 @@ The filter limits the search to chunks whose `carrier` is `Vertex`, so all four 
 ## Chatbot
 
 ```bash
-python -m streamlit run chatbot/app.py     # opens http://localhost:8501
+python -m streamlit run chatbot/app.py     # opens http://localhost:8502
 ```
 
 - **Sidebar:** upload files and click "Add to knowledge base", or load the sample docs from `../docs`. See which files are stored and delete them. Pick the model (`gpt-6.2-sol` or the stronger `gpt-6.2-astra`) and how many chunks to retrieve. Optionally pick a carrier to search only that contract (default: All documents).

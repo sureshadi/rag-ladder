@@ -1,0 +1,3 @@
+# Fixed port so this chatbot can run next to the pinecone-rag one (8502).
+[server]
+port = 8501

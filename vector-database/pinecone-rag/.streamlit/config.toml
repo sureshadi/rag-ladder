@@ -1,0 +1,3 @@
+# Fixed port so this chatbot can run next to the SQLite one (8501).
+[server]
+port = 8502
