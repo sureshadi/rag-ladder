@@ -1,0 +1,21 @@
+{
+  "invoice_number": "INV-2026-1210",
+  "vendor": "ACME Office Supply LLC",
+  "invoice_date": "2026-12-10",
+  "currency": "USD",
+  "lines": [
+    {"line_id": "L1", "description": "Wireless Mouse", "sku": "MOUSE-01", "quantity": "20", "unit": "ea", "unit_price": "17.00", "line_total": "340.00"},
+    {"line_id": "L2", "description": "65 Watt Laptop Power Adapter", "quantity": "5", "unit": "each", "unit_price": "29.00", "line_total": "145.00"},
+    {"line_id": "L3", "description": "Premium cardstock sheet", "sku": "CARD-BOX10", "quantity": "30", "unit": "pcs", "unit_price": "1.00", "line_total": "30.00"},
+    {"line_id": "L4", "description": "IT support, on site", "sku": "SUP-HR", "quantity": "10", "unit": "hrs", "unit_price": "85.00", "line_total": "850.00"},
+    {"line_id": "L5", "description": "House blend ground coffee", "sku": "COF-KG", "quantity": "25", "unit": "lb", "unit_price": "2.04", "line_total": "51.00"},
+    {"line_id": "L6", "description": "USB-C cable 1m", "sku": "USBC-1M", "quantity": "60", "unit": "each", "unit_price": "6.50", "line_total": "390.00"},
+    {"line_id": "L7", "description": "Toner cartridge X5", "sku": "TONER-X5", "quantity": "3", "unit": "each", "unit_price": "72.00", "line_total": "216.00"},
+    {"line_id": "L8", "description": "LED desk lamp", "quantity": "2", "unit": "each", "unit_price": "45.00", "line_total": "90.00"},
+    {"line_id": "L9", "description": "Laptop charger", "quantity": "2", "unit": "each", "unit_price": "35.00", "line_total": "70.00"},
+    {"line_id": "L10", "description": "Keyboard wrist rest", "sku": "WR1ST-01", "quantity": "10", "unit": "pcs", "unit_price": "15.00", "line_total": "105.00"}
+  ],
+  "tax": "0.00",
+  "other_charges": "0.00",
+  "total": "2287.00"
+}

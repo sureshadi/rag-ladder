@@ -1,0 +1,12 @@
+[
+  {"line_id": "L1", "method": "sku", "contract_id": "C-2026-ACME", "item_id": "MOUSE-01", "confidence": 1.0, "rationale": "Hand-written for Phase 1: SKU MOUSE-01 on the invoice"},
+  {"line_id": "L2", "method": "llm", "contract_id": "C-2026-ACME", "item_id": "CHG-65W", "confidence": 0.92, "rationale": "Hand-written for Phase 1: a 65 W laptop power adapter is the 65W laptop charger"},
+  {"line_id": "L3", "method": "sku", "contract_id": "C-2026-ACME", "item_id": "CARD-BOX10", "confidence": 1.0, "rationale": "Hand-written for Phase 1: SKU CARD-BOX10 on the invoice"},
+  {"line_id": "L4", "method": "sku", "contract_id": "C-2026-ACME", "item_id": "SUP-HR", "confidence": 1.0, "rationale": "Hand-written for Phase 1: SKU SUP-HR on the invoice"},
+  {"line_id": "L5", "method": "sku", "contract_id": "C-2026-ACME", "item_id": "COF-KG", "confidence": 1.0, "rationale": "Hand-written for Phase 1: SKU COF-KG on the invoice"},
+  {"line_id": "L6", "method": "sku", "contract_id": "C-2026-ACME", "item_id": "USBC-1M", "confidence": 1.0, "rationale": "Hand-written for Phase 1: SKU USBC-1M on the invoice"},
+  {"line_id": "L7", "method": "sku", "contract_id": "C-2026-ACME", "item_id": "TONER-X5", "confidence": 1.0, "rationale": "Hand-written for Phase 1: SKU TONER-X5 on the invoice"},
+  {"line_id": "L8", "method": "none", "rationale": "Hand-written for Phase 1: no LED desk lamp in the contract"},
+  {"line_id": "L9", "method": "llm", "contract_id": "C-2026-ACME", "item_id": "CHG-65W", "confidence": 0.55, "rationale": "Hand-written for Phase 1: a laptop charger, but the wattage is missing"},
+  {"line_id": "L10", "method": "ocr_sku", "contract_id": "C-2026-ACME", "item_id": "WRIST-01", "confidence": 0.95, "rationale": "Hand-written for Phase 1: SKU WR1ST-01 read as WRIST-01 (1 for I)"}
+]

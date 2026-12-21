@@ -1,0 +1,117 @@
+"""The sample invoice end to end, invoice-level checks, JSON output and the `cli.py check` command."""
+
+import contextlib
+import io
+import json
+import unittest
+from decimal import Decimal
+from unittest import mock
+
+import cli
+from fin_leakage_find_agent import report
+from fin_leakage_find_agent.models import InvoiceReport, LineMatch, Status
+
+from .invoice_helpers import SAMPLE_CONTRACT, SAMPLE_INVOICE, SAMPLE_MATCHES, contract, invoice, line
+
+EXPECTED = {
+    "L1": Status.MISMATCH, "L2": Status.MATCH, "L3": Status.MATCH, "L4": Status.MISMATCH, "L5": Status.MATCH,
+    "L6": Status.MATCH, "L7": Status.MATCH, "L8": Status.NO_CONTRACT_MATCH, "L9": Status.NEEDS_REVIEW,
+    "L10": Status.NEEDS_REVIEW,
+}
+
+
+class SampleInvoiceTests(unittest.TestCase):
+    """The 10-line sample from the design doc must give exactly the documented results."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.report = report.check_files(SAMPLE_INVOICE, SAMPLE_CONTRACT, SAMPLE_MATCHES)
+        cls.lines = {r.line_id: r for r in cls.report.lines}
+
+    def test_every_line_status(self):
+        self.assertEqual({k: r.status for k, r in self.lines.items()}, EXPECTED)
+
+    def test_totals(self):
+        r = self.report
+        self.assertEqual(r.status_counts, {"Match": 5, "Mismatch": 2, "No contract match": 1, "Needs review": 2})
+        self.assertEqual((r.overbilled, r.underbilled, r.held_for_review), (Decimal("140.00"), Decimal("0.00"), Decimal("175.00")))
+        self.assertEqual(r.invoice_flags, [])
+
+    def test_line_differences(self):
+        self.assertEqual(self.lines["L1"].difference_total, Decimal("40.00"))
+        self.assertEqual(self.lines["L4"].difference_total, Decimal("100.00"))
+        self.assertEqual(self.lines["L5"].difference_total, Decimal("-0.03"))
+
+    def test_documented_explanations(self):
+        self.assertEqual(
+            self.lines["L3"].explanation,
+            "The invoiced price of $1.00 each ($10.00 per box) matches the contract price of $10.00 per box.",
+        )
+        self.assertTrue(self.lines["L10"].explanation.startswith(
+            "Held for review because quantity times unit price ($150.00) does not equal the line total ($105.00)"
+        ))
+
+    def test_evidence_names_contract_and_price_source(self):
+        self.assertEqual(self.lines["L1"].evidence, ["Contract C-2026-ACME, valid 2026-01-01 to 2026-12-31", "base price $15.00 each"])
+        self.assertIn("holiday support rate", self.lines["L4"].evidence[1])
+
+    def test_json_round_trip(self):
+        again = InvoiceReport.model_validate_json(self.report.model_dump_json())
+        self.assertEqual(again, self.report)
+
+    def test_text_report(self):
+        text = report.format_text(self.report)
+        self.assertIn("Summary: 5 Match, 2 Mismatch, 1 No contract match, 2 Needs review", text)
+        self.assertIn("Overbilled $140.00 · underbilled $0.00 · held for review $175.00", text)
+
+
+class InvoiceLevelTests(unittest.TestCase):
+    def test_invoice_total_that_does_not_add_up(self):
+        inv = invoice(line(unit_price="15", line_total="300.00"), total="350.00")
+        result = report.build_report(inv, contract(), {})
+        self.assertEqual([f.value for f in result.invoice_flags], ["INVOICE_TOTAL_MISMATCH"])
+        self.assertIn("Invoice total does not add up", report.format_text(result))
+
+    def test_tax_and_charges_count_towards_the_total(self):
+        inv = invoice(line(unit_price="15", line_total="300.00"), tax="24.00", other_charges="6.00", total="330.00")
+        self.assertEqual(report.build_report(inv, contract(), {}).invoice_flags, [])
+
+    def test_line_without_a_match_result(self):
+        result = report.build_report(invoice(), contract(), {})
+        self.assertEqual(result.lines[0].status, Status.NO_CONTRACT_MATCH)
+
+    def test_duplicate_matches_are_rejected(self):
+        match = LineMatch(line_id="L1", method="none").model_dump(mode="json")
+        with mock.patch("pathlib.Path.read_text", return_value=json.dumps([match, match])):
+            with self.assertRaisesRegex(ValueError, "two matches"):
+                report.load_matches("matches.json")
+
+
+class CheckCommandTests(unittest.TestCase):
+    ARGS = ["check", str(SAMPLE_INVOICE), "--contract", str(SAMPLE_CONTRACT), "--matches", str(SAMPLE_MATCHES)]
+
+    def run_cli(self, args):
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(cli.store, "connect", side_effect=AssertionError("check must not use Pinecone")), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli.main(args)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_text_output(self):
+        code, out, _ = self.run_cli(self.ARGS)
+        self.assertEqual(code, 0)
+        self.assertIn("Overbilled $140.00", out)
+
+    def test_json_output(self):
+        code, out, _ = self.run_cli(self.ARGS + ["--json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["held_for_review"], "175.00")
+
+    def test_bad_file(self):
+        code, _, err = self.run_cli(["check", "missing.json", "--contract", str(SAMPLE_CONTRACT), "--matches", str(SAMPLE_MATCHES)])
+        self.assertEqual(code, 1)
+        self.assertIn("Could not check the invoice", err)
+
+
+if __name__ == "__main__":
+    unittest.main()

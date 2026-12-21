@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Command line for Fin_leakage_find_Agent (Pinecone RAG).
+"""Command line for Fin_leakage_find_Agent: invoice price checks and Pinecone RAG over contracts.
+
+    python cli.py check data/acme_invoice.json --contract data/acme_contract.json \
+        --matches data/acme_matches.json  # unit price check (no API keys needed)
+    python cli.py check ... --json       # the full report as JSON
 
     python cli.py ingest                 # chunk and upload ../vector-database/docs
     python cli.py ingest notes.md a.pdf  # upload specific files or folders
@@ -24,8 +28,19 @@ except ValueError as error:  # config.ConfigError: a setting in .env has a bad v
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="RAG over your documents with Pinecone + OpenAI.")
+    parser = argparse.ArgumentParser(
+        description="Check invoice unit prices against a contract, or ask questions about documents in Pinecone."
+    )
     commands = parser.add_subparsers(dest="command", required=True)
+
+    check = commands.add_parser("check", help="check an invoice's unit prices against a contract (no API calls)")
+    check.add_argument("invoice", type=Path, help="invoice JSON file")
+    check.add_argument("--contract", type=Path, required=True, help="contract JSON file")
+    check.add_argument(
+        "--matches", type=Path, required=True,
+        help="JSON list of line matches (hand-written until the matcher is built)",
+    )
+    check.add_argument("--json", action="store_true", help="print the full report as JSON")
 
     ingest = commands.add_parser("ingest", help="chunk files and upload them to Pinecone")
     ingest.add_argument("paths", nargs="*", type=Path, help=f"files or folders (default {store.DOCS_DIR})")
@@ -165,8 +180,25 @@ def cmd_ask(kb: store.Store, args: argparse.Namespace) -> int:
         ask(question, history)
 
 
+def cmd_check(args: argparse.Namespace) -> int:
+    """Price-check one invoice. Deterministic: no Pinecone, no OpenAI."""
+    from pydantic import ValidationError
+
+    from fin_leakage_find_agent import report
+
+    try:
+        result = report.check_files(args.invoice, args.contract, args.matches)
+    except (OSError, ValidationError, ValueError) as error:
+        print(f"Could not check the invoice: {error}", file=sys.stderr)
+        return 1
+    print(result.model_dump_json(indent=2) if args.json else report.format_text(result))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    if args.command == "check":
+        return cmd_check(args)
     check_keys(store.REQUIRED_KEYS if args.command == "ask" else ("PINECONE_API_KEY",))
     try:
         kb = store.connect()

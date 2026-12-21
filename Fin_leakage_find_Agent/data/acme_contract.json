@@ -1,0 +1,20 @@
+{
+  "contract_id": "C-2026-ACME",
+  "vendor": "Acme Office Supply, Inc.",
+  "currency": "USD",
+  "start_date": "2026-01-01",
+  "end_date": "2026-12-31",
+  "items": [
+    {"item_id": "MOUSE-01", "sku": "MOUSE-01", "description": "Wireless Mouse", "unit_price": "15.00", "unit": "each"},
+    {"item_id": "CHG-65W", "sku": "CHG-65W", "description": "Laptop Charger 65W", "unit_price": "29.00", "unit": "each"},
+    {"item_id": "CARD-BOX10", "sku": "CARD-BOX10", "description": "Premium cardstock, box of 10 sheets", "unit_price": "10.00", "unit": "box",
+     "pack_sizes": [{"unit": "box", "quantity": "10", "of_unit": "each"}]},
+    {"item_id": "SUP-HR", "sku": "SUP-HR", "description": "On-site IT support", "unit_price": "85.00", "unit": "hour",
+     "special_rates": [{"start": "2026-12-01", "end": "2026-12-31", "unit_price": "75.00", "note": "holiday support rate"}]},
+    {"item_id": "COF-KG", "sku": "COF-KG", "description": "Ground coffee, house blend", "unit_price": "4.50", "unit": "kg"},
+    {"item_id": "USBC-1M", "sku": "USBC-1M", "description": "USB-C cable, 1 m", "unit_price": "8.00", "unit": "each",
+     "tiers": [{"min_qty": "50", "unit_price": "6.50"}]},
+    {"item_id": "TONER-X5", "sku": "TONER-X5", "description": "Toner cartridge X5", "unit_price": "80.00", "unit": "each", "discount_pct": "10"},
+    {"item_id": "WRIST-01", "sku": "WRIST-01", "description": "Keyboard wrist rest", "unit_price": "15.00", "unit": "each"}
+  ]
+}
