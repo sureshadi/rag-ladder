@@ -19,6 +19,7 @@ class DefaultTests(unittest.TestCase):
         self.assertEqual((s["top_k"], s["history_turns"]), (4, 3))
         self.assertEqual((s["chunk_size"], s["chunk_overlap"]), (500, 50))
         self.assertEqual((s["index_name"], s["namespace"]), ("rag-docs", "__default__"))
+        self.assertEqual(s["items_namespace"], "contract-items")
         self.assertEqual(s["docs_dir"], (config.PROJECT_DIR.parent / "vector-database" / "docs").resolve())
 
     def test_blank_values_fall_back_to_defaults(self):
@@ -48,8 +49,10 @@ class OverrideTests(unittest.TestCase):
             "CHUNK_OVERLAP": "100",
             "PINECONE_INDEX": "my-index",
             "PINECONE_NAMESPACE": "contracts",
+            "INVOICE_ITEMS_NAMESPACE": "items",
             "DOCS_DIR": "/tmp/contracts",
         })
+        self.assertEqual(s["items_namespace"], "items")
         self.assertEqual(s["chat_models"], ("gpt-a", "gpt-b"))
         self.assertEqual(s["default_model"], "gpt-b")
         self.assertEqual((s["top_k"], s["history_turns"]), (8, 0))

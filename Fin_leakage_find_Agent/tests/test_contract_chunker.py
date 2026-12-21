@@ -257,7 +257,7 @@ class StoreWithContractIdsTests(unittest.TestCase):
         # chunks stored before this schema: '<file>#<n>' IDs with a 'source' field
         legacy = FakeIndex()
         kb = store.Store(legacy)
-        legacy.documents.upsert("ns", [
+        legacy.documents.upsert(store.NAMESPACE, [
             {"_id": f"{self.nimbus}#{n}", "chunk_text": f"old section {n}", "source": self.nimbus} for n in range(10)
         ])
         kb.add_file(self.nimbus, (store.DOCS_DIR / self.nimbus).read_bytes())
@@ -266,7 +266,7 @@ class StoreWithContractIdsTests(unittest.TestCase):
 
     def test_delete_handles_old_format_chunks(self):
         legacy = FakeIndex()
-        legacy.documents.upsert("ns", [{"_id": "old.pdf#1", "chunk_text": "x", "source": "old.pdf"}])
+        legacy.documents.upsert(store.NAMESPACE, [{"_id": "old.pdf#1", "chunk_text": "x", "source": "old.pdf"}])
         store.Store(legacy).delete_source("old.pdf")
         self.assertEqual(legacy.documents.docs, {})
 

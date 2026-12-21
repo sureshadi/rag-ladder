@@ -66,7 +66,7 @@ class VerifyTests(unittest.TestCase):
         self.assert_nothing_written()
 
     def test_extra_chunks_in_pinecone_are_reported(self):
-        self.index.documents.upsert("ns", [{"_id": "nimbus-s10", "chunk_text": "stray", "file": NIMBUS}])
+        self.index.documents.upsert(store.NAMESPACE, [{"_id": "nimbus-s10", "chunk_text": "stray", "file": NIMBUS}])
         self.uploads_before = list(self.index.documents.upsert_sizes)
         code, out = self.run_verify([store.DOCS_DIR / NIMBUS])
         self.assertEqual(code, 1)

@@ -3,17 +3,19 @@
     report = check_files(invoice_json, contract_json, matches_json)
     print(format_text(report))           # or report.model_dump_json(indent=2)
 
-Until the matcher is built (Phase 2), matches come from a hand-written JSON list of LineMatch.
+Matches come from a hand-written JSON list of LineMatch (repeatable, offline), or from a
+matching.Matcher (SKU, fuzzy, then Pinecone and an LLM judge for the lines those cannot settle).
 """
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Mapping
+from typing import Callable, Mapping
 
 from . import money
 from .compare import DEFAULT_POLICY, ComparisonPolicy, evaluate_line
+from .matching import Matcher
 from .models import Contract, Invoice, InvoiceReport, LineMatch, MatchMethod, ReasonCode, Status
 
 
@@ -75,11 +77,31 @@ def load_matches(path: Path) -> dict[str, LineMatch]:
     return {m.line_id: m for m in matches}
 
 
-def check_files(invoice_path: Path, contract_path: Path, matches_path: Path,
-                policy: ComparisonPolicy = DEFAULT_POLICY) -> InvoiceReport:
-    invoice = Invoice.model_validate_json(Path(invoice_path).read_text())
-    contract = Contract.model_validate_json(Path(contract_path).read_text())
-    return build_report(invoice, contract, load_matches(matches_path), policy)
+def load_contract(path: Path) -> Contract:
+    return Contract.model_validate_json(Path(path).read_text())
+
+
+def load_invoice(path: Path) -> Invoice:
+    return Invoice.model_validate_json(Path(path).read_text())
+
+
+def check_files(
+    invoice_path: Path,
+    contract_path: Path,
+    matches_path: Path | None = None,
+    make_matcher: Callable[[Contract], Matcher] | None = None,
+    policy: ComparisonPolicy = DEFAULT_POLICY,
+) -> InvoiceReport:
+    """With matches_path, use those matches. Otherwise run make_matcher's matcher
+    (default: an offline Matcher, which uses no Pinecone and no LLM)."""
+    invoice = load_invoice(invoice_path)
+    contract = load_contract(contract_path)
+    if matches_path is not None:
+        matches = load_matches(matches_path)
+    else:
+        matcher = make_matcher(contract) if make_matcher else Matcher(contract)
+        matches = matcher.match_invoice(invoice)
+    return build_report(invoice, contract, matches, policy)
 
 
 def _difference(r) -> str:

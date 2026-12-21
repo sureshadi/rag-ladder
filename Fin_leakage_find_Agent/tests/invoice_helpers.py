@@ -64,3 +64,31 @@ def check(the_line: InvoiceLine | None = None, the_contract: Contract | None = N
 
 
 D = Decimal
+
+
+class FakeJudgeLLM:
+    """Stands in for a LangChain chat model in the LLM judge: answers are looked up by line description.
+
+    answers: {invoice line description: {"item_id": ..., "confidence": ..., "rationale": ...}}.
+    A description it was not given an answer for gets item_id None.
+    """
+
+    def __init__(self, answers: dict[str, dict] | None = None, error: Exception | None = None):
+        self.answers = answers or {}
+        self.error = error
+        self.calls: list[list] = []
+        self.schema = None
+
+    def with_structured_output(self, schema):
+        self.schema = schema
+        return self
+
+    def invoke(self, messages):
+        self.calls.append(messages)
+        if self.error:
+            raise self.error
+        human = messages[-1].content
+        for description, answer in self.answers.items():
+            if f"Invoice line: {description!r}" in human:
+                return self.schema(**answer)
+        return self.schema(item_id=None, confidence=0.9, rationale="none of the candidates fits")

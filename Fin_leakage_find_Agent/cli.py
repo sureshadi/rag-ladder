@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Command line for Fin_leakage_find_Agent: invoice price checks and Pinecone RAG over contracts.
 
-    python cli.py check data/acme_invoice.json --contract data/acme_contract.json \
-        --matches data/acme_matches.json  # unit price check (no API keys needed)
+    python cli.py items sync data/acme_contract.json   # upload a contract's items for matching
+    python cli.py check data/acme_invoice.json --contract data/acme_contract.json
+                                         # match lines (SKU, fuzzy, Pinecone + LLM), then check prices
+    python cli.py check ... --matches data/acme_matches.json  # use hand-written matches (no API keys)
     python cli.py check ... --json       # the full report as JSON
 
     python cli.py ingest                 # chunk and upload ../vector-database/docs
@@ -33,14 +35,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
-    check = commands.add_parser("check", help="check an invoice's unit prices against a contract (no API calls)")
+    check = commands.add_parser("check", help="check an invoice's unit prices against a contract")
     check.add_argument("invoice", type=Path, help="invoice JSON file")
     check.add_argument("--contract", type=Path, required=True, help="contract JSON file")
     check.add_argument(
-        "--matches", type=Path, required=True,
-        help="JSON list of line matches (hand-written until the matcher is built)",
+        "--matches", type=Path,
+        help="JSON list of line matches to use instead of the matcher (no Pinecone or OpenAI calls)",
     )
+    check.add_argument("--model", choices=rag.CHAT_MODELS, default=rag.DEFAULT_MODEL, help="model for the LLM judge")
     check.add_argument("--json", action="store_true", help="print the full report as JSON")
+
+    items = commands.add_parser("items", help="contract items in Pinecone, used to match invoice lines")
+    items_commands = items.add_subparsers(dest="items_command", required=True)
+    sync = items_commands.add_parser("sync", help="upload a contract's items (and remove ones no longer in it)")
+    sync.add_argument("contract", type=Path, help="contract JSON file")
 
     ingest = commands.add_parser("ingest", help="chunk files and upload them to Pinecone")
     ingest.add_argument("paths", nargs="*", type=Path, help=f"files or folders (default {store.DOCS_DIR})")
@@ -180,18 +188,57 @@ def cmd_ask(kb: store.Store, args: argparse.Namespace) -> int:
         ask(question, history)
 
 
+def make_matcher(model: str):
+    """A Matcher that connects to Pinecone and OpenAI only when a line needs them."""
+    from fin_leakage_find_agent import items, matching
+
+    def item_index():
+        check_keys(("PINECONE_API_KEY",))
+        return items.ItemIndex(store.connect().index)
+
+    def judge():
+        check_keys(("OPENAI_API_KEY",))
+        return matching.make_llm_judge(rag.make_llm(model))
+
+    return lambda contract: matching.Matcher(contract, items=item_index, judge=judge)
+
+
 def cmd_check(args: argparse.Namespace) -> int:
-    """Price-check one invoice. Deterministic: no Pinecone, no OpenAI."""
+    """Match the invoice's lines (unless --matches is given), then price-check them."""
     from pydantic import ValidationError
 
     from fin_leakage_find_agent import report
+    from fin_leakage_find_agent.matching import MatchingError
 
     try:
-        result = report.check_files(args.invoice, args.contract, args.matches)
-    except (OSError, ValidationError, ValueError) as error:
+        result = report.check_files(
+            args.invoice, args.contract, args.matches,
+            make_matcher=None if args.matches else make_matcher(args.model),
+        )
+    except (OSError, ValidationError, ValueError, MatchingError) as error:
         print(f"Could not check the invoice: {error}", file=sys.stderr)
         return 1
     print(result.model_dump_json(indent=2) if args.json else report.format_text(result))
+    return 0
+
+
+def cmd_items_sync(args: argparse.Namespace) -> int:
+    from pydantic import ValidationError
+
+    from fin_leakage_find_agent import items, report
+
+    try:
+        contract = report.load_contract(args.contract)
+    except (OSError, ValidationError) as error:
+        print(f"Could not read the contract: {error}", file=sys.stderr)
+        return 1
+    check_keys(("PINECONE_API_KEY",))
+    try:
+        index = items.ItemIndex(store.connect().index)
+    except Exception as error:
+        print(f"Could not connect to Pinecone: {error}", file=sys.stderr)
+        return 1
+    index.sync(contract, progress=print)
     return 0
 
 
@@ -199,6 +246,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.command == "check":
         return cmd_check(args)
+    if args.command == "items":
+        return cmd_items_sync(args)
     check_keys(store.REQUIRED_KEYS if args.command == "ask" else ("PINECONE_API_KEY",))
     try:
         kb = store.connect()

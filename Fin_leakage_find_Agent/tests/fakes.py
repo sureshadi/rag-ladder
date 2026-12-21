@@ -20,36 +20,47 @@ class FakeMatch:
 
 class FakeDocuments:
     def __init__(self):
-        self.docs: dict[str, dict] = {}
+        self.spaces: dict[str, dict[str, dict]] = {}  # namespace -> {id: doc}, like Pinecone
         self.upsert_sizes: list[int] = []
         self.deleted_ids: list[str] = []
         self.search_filters: list = []
 
+    @property
+    def docs(self) -> dict[str, dict]:
+        """Documents in the default namespace (the one the document store uses)."""
+        return self.space("__default__")
+
+    def space(self, namespace: str) -> dict[str, dict]:
+        return self.spaces.setdefault(namespace, {})
+
     def upsert(self, namespace, documents):
+        docs = self.space(namespace)
         self.upsert_sizes.append(len(documents))
         for doc in documents:
-            self.docs[doc["_id"]] = dict(doc)
+            docs[doc["_id"]] = dict(doc)
 
     def delete(self, namespace, ids=None, filter=None, delete_all=False):
+        docs = self.space(namespace)
         if ids is not None:
             targets = list(ids)
         elif filter is not None:
             ((field, cond),) = filter.items()
-            targets = [i for i, d in self.docs.items() if d.get(field) == cond["$eq"]]
+            targets = [i for i, d in docs.items() if d.get(field) == cond["$eq"]]
         else:
-            targets = list(self.docs) if delete_all else []
+            targets = list(docs) if delete_all else []
         for doc_id in targets:
             self.deleted_ids.append(doc_id)
-            self.docs.pop(doc_id, None)
+            docs.pop(doc_id, None)
 
     def fetch(self, namespace, ids=None, filter=None, include_fields=None, pagination_token=None, limit=None):
+        docs = self.space(namespace)
         # Like Pinecone: {id: Document}; a filtered fetch is paged (2 per page here, to exercise paging).
         if ids is not None:
-            found = [self.docs[i] for i in ids if i in self.docs]
+            found = [docs[i] for i in ids if i in docs]
             page, next_token = found, None
         else:
             ((field, cond),) = filter.items()
-            found = sorted((d for d in self.docs.values() if d.get(field) == cond["$eq"]), key=lambda d: d["_id"])
+            found = sorted((d for d in docs.values() if d.get(field) == cond["$eq"]), key=lambda d: d["_id"])
             start = int(pagination_token or 0)
             page = found[start:start + 2]
             next_token = str(start + 2) if start + 2 < len(found) else None
@@ -58,15 +69,17 @@ class FakeDocuments:
         return SimpleNamespace(documents=documents, pagination=SimpleNamespace(next=next_token))
 
     def list(self, namespace, prefix=None):
+        docs = self.space(namespace)
         # Like Pinecone's paginator: records with an .id, sorted by ID.
-        ids = sorted(i for i in self.docs if prefix is None or i.startswith(prefix))
+        ids = sorted(i for i in docs if prefix is None or i.startswith(prefix))
         return iter([SimpleNamespace(id=i) for i in ids])
 
     def search(self, namespace, top_k, score_by, include_fields, filter=None):
+        docs = self.space(namespace)
         self.search_filters.append(filter)
         query_words = set(score_by[0]["query"].lower().split())
         scored = []
-        for doc in self.docs.values():
+        for doc in docs.values():
             if filter:  # supports {"field": {"$eq": value}}
                 ((field, cond),) = filter.items()
                 if doc.get(field) != cond["$eq"]:

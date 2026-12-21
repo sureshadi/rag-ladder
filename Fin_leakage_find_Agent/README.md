@@ -35,6 +35,7 @@ Besides the two keys, these settings can be changed in `.env` without touching t
 | `CHUNK_OVERLAP` | `50` | Characters shared by neighbouring chunks; must be smaller than `CHUNK_SIZE` |
 | `PINECONE_INDEX` | `rag-docs` | Index name; a new name creates a new, empty index |
 | `PINECONE_NAMESPACE` | `__default__` | Namespace inside the index, to keep separate sets of documents |
+| `INVOICE_ITEMS_NAMESPACE` | `contract-items` | Namespace for contract line items used to match invoice lines; must differ from `PINECONE_NAMESPACE` |
 | `DOCS_DIR` | `../vector-database/docs` | Default folder for `ingest`, `verify` and "Load sample docs"; relative to this folder |
 
 - **Re-ingest after changing chunking.** `CHUNK_SIZE` and `CHUNK_OVERLAP` only affect files uploaded afterwards; `verify` shows which stored files differ. Contracts are always one chunk per section.

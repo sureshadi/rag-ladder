@@ -23,6 +23,7 @@ DEFAULTS = {
     "CHUNK_OVERLAP": "50",
     "PINECONE_INDEX": "rag-docs",
     "PINECONE_NAMESPACE": "__default__",
+    "INVOICE_ITEMS_NAMESPACE": "contract-items",  # contract line items for invoice matching
     "DOCS_DIR": "../vector-database/docs",  # relative paths are relative to the Fin_leakage_find_Agent folder
 }
 
@@ -68,6 +69,14 @@ def read(env=None) -> dict:
     if chunk_overlap >= chunk_size:
         raise ConfigError(f"CHUNK_OVERLAP ({chunk_overlap}) must be smaller than CHUNK_SIZE ({chunk_size})")
 
+    namespace = _get(env, "PINECONE_NAMESPACE")
+    items_namespace = _get(env, "INVOICE_ITEMS_NAMESPACE")
+    if items_namespace == namespace:
+        raise ConfigError(
+            f"INVOICE_ITEMS_NAMESPACE must differ from PINECONE_NAMESPACE ({namespace!r}), "
+            "so contract items stay out of the document chatbot"
+        )
+
     docs_dir = Path(_get(env, "DOCS_DIR")).expanduser()
     if not docs_dir.is_absolute():
         docs_dir = PROJECT_DIR / docs_dir
@@ -80,7 +89,8 @@ def read(env=None) -> dict:
         "chunk_size": chunk_size,
         "chunk_overlap": chunk_overlap,
         "index_name": _get(env, "PINECONE_INDEX"),
-        "namespace": _get(env, "PINECONE_NAMESPACE"),
+        "namespace": namespace,
+        "items_namespace": items_namespace,
         "docs_dir": docs_dir.resolve(),
     }
 
