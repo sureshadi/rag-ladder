@@ -1,4 +1,4 @@
-# Pinecone RAG + document chatbot
+# Fin_leakage_find_Agent: Pinecone RAG + document chatbot
 
 Upload `.txt`, `.md` or PDF files, store their chunks in Pinecone, and ask questions about them, either in a local browser chatbot or from the command line.
 
@@ -12,10 +12,10 @@ question ─► Pinecone search (top k chunks) ─► OpenAI gpt-6.2-sol answers
 ## Setup
 
 ```bash
-cd vector-database/pinecone-rag
+cd Fin_leakage_find_Agent
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt   # installs the pinecone_rag package (editable) and its dependencies
+pip install -r requirements.txt   # installs the fin_leakage_find_agent package (editable) and its dependencies
 cp .env.example .env     # add OPENAI_API_KEY and PINECONE_API_KEY
 ```
 
@@ -23,7 +23,7 @@ A Pinecone API key comes from https://app.pinecone.io. The index `rag-docs` is c
 
 ### Configuration
 
-Besides the two keys, these settings can be changed in `.env` without touching the code. All are optional; `.env.example` lists them with their defaults, and `pinecone_rag/config.py` reads them.
+Besides the two keys, these settings can be changed in `.env` without touching the code. All are optional; `.env.example` lists them with their defaults, and `fin_leakage_find_agent/config.py` reads them.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -35,7 +35,7 @@ Besides the two keys, these settings can be changed in `.env` without touching t
 | `CHUNK_OVERLAP` | `50` | Characters shared by neighbouring chunks; must be smaller than `CHUNK_SIZE` |
 | `PINECONE_INDEX` | `rag-docs` | Index name; a new name creates a new, empty index |
 | `PINECONE_NAMESPACE` | `__default__` | Namespace inside the index, to keep separate sets of documents |
-| `DOCS_DIR` | `../docs` | Default folder for `ingest`, `verify` and "Load sample docs"; relative to this folder |
+| `DOCS_DIR` | `../vector-database/docs` | Default folder for `ingest`, `verify` and "Load sample docs"; relative to this folder |
 
 - **Re-ingest after changing chunking.** `CHUNK_SIZE` and `CHUNK_OVERLAP` only affect files uploaded afterwards; `verify` shows which stored files differ. Contracts are always one chunk per section.
 - **Shell variables win.** A variable already set in the shell overrides `.env`.
@@ -45,8 +45,8 @@ Besides the two keys, these settings can be changed in `.env` without touching t
 ## Project layout
 
 ```
-pinecone-rag/
-├── pinecone_rag/           The library, shared by the command line and the chatbot
+Fin_leakage_find_Agent/
+├── fin_leakage_find_agent/ The library, shared by the command line and the chatbot
 │   ├── config.py           Settings read from .env, with defaults and checks
 │   ├── store.py            Pinecone storage: load and chunk files, upsert, search, list, delete
 │   ├── contract_chunker.py One chunk per numbered top-level section for contract PDFs
@@ -59,11 +59,11 @@ pinecone-rag/
 └── requirements.txt        "-e .": installs the package in editable mode
 ```
 
-`pip install -r requirements.txt` installs `pinecone_rag` in editable mode, so code changes take effect without reinstalling. Run every command from this folder: `cli.py`, the chatbot (started with `python -m streamlit`) and the tests then find the package directly, even if the editable install isn't active.
+`pip install -r requirements.txt` installs `fin_leakage_find_agent` in editable mode, so code changes take effect without reinstalling. Run every command from this folder: `cli.py`, the chatbot (started with `python -m streamlit`) and the tests then find the package directly, even if the editable install isn't active.
 
 ## Example runs
 
-These are real runs against the four contracts in `../docs`, after `ingest`. Run them from this folder. The model's wording can differ slightly from run to run; the retrieved sources and scores stay the same. Each source line is shortened by the CLI.
+These are real runs against the four contracts in `../vector-database/docs`, after `ingest`. Run them from this folder. The model's wording can differ slightly from run to run; the retrieved sources and scores stay the same. Each source line is shortened by the CLI.
 
 ### 1. A question every contract answers
 
@@ -165,7 +165,7 @@ The filter limits the search to chunks whose `carrier` is `Vertex`, so all four 
 python -m streamlit run chatbot/app.py     # opens http://localhost:8502
 ```
 
-- **Sidebar:** upload files and click "Add to knowledge base", or load the sample docs from `../docs`. See which files are stored and delete them. Pick the model (`gpt-6.2-sol` or the stronger `gpt-6.2-astra`) and how many chunks to retrieve. Optionally pick a carrier to search only that contract (default: All documents).
+- **Sidebar:** upload files and click "Add to knowledge base", or load the sample docs from `../vector-database/docs`. See which files are stored and delete them. Pick the model (`gpt-6.2-sol` or the stronger `gpt-6.2-astra`) and how many chunks to retrieve. Optionally pick a carrier to search only that contract (default: All documents).
 - **Chat:** answers cite the passages they used. Expand "Sources" to see file, page, chunk, score and text. The last 3 exchanges are sent along so follow-up questions make sense. Retrieval uses only the current question, so vague follow-ups ("tell me more") may find weaker passages.
 
 ### Chatbot example runs
@@ -195,7 +195,7 @@ Screenshots of the chatbot running against the four contracts, with the default 
 ## Command line
 
 ```bash
-python cli.py ingest                     # upload ../docs
+python cli.py ingest                     # upload ../vector-database/docs
 python cli.py ingest notes.md report.pdf # upload specific files or folders
 python cli.py ask "What did the President say about jobs?"
 python cli.py ask                        # interactive mode
@@ -205,7 +205,7 @@ python cli.py list                       # files stored in Pinecone
 python cli.py delete notes.md            # remove a file
 ```
 
-**Verify:** `cli.py verify [files or folders]` (default `../docs`) chunks each file locally and compares the chunk IDs with what Pinecone stores. Each file is reported as `OK`, `DIFFERS` (with the IDs an ingest would add or remove), `NOT STORED` or `ERROR`. It exits with code 1 if anything differs, needs only `PINECONE_API_KEY`, and never writes to Pinecone or calls an embedding model.
+**Verify:** `cli.py verify [files or folders]` (default `../vector-database/docs`) chunks each file locally and compares the chunk IDs with what Pinecone stores. Each file is reported as `OK`, `DIFFERS` (with the IDs an ingest would add or remove), `NOT STORED` or `ERROR`. It exits with code 1 if anything differs, needs only `PINECONE_API_KEY`, and never writes to Pinecone or calls an embedding model.
 
 **Carrier filter:** `--carrier` (CLI) or the Carrier dropdown (chatbot) restricts the search to chunks whose `carrier` matches, using a Pinecone metadata filter. Case is ignored in the CLI; an unknown name lists the valid carriers. Non-contract documents are excluded while a carrier is selected.
 
@@ -213,7 +213,7 @@ python cli.py delete notes.md            # remove a file
 
 | Setting | Value |
 |---|---|
-| Chunking (contracts) | PDFs with numbered sections (`1. Term and Renewal`, ...): one chunk per top-level section, see `pinecone_rag/contract_chunker.py` |
+| Chunking (contracts) | PDFs with numbered sections (`1. Term and Renewal`, ...): one chunk per top-level section, see `fin_leakage_find_agent/contract_chunker.py` |
 | Chunking (other files) | `RecursiveCharacterTextSplitter`, 500 chars, 50 overlap (`CHUNK_SIZE`, `CHUNK_OVERLAP`), separators `["\n", ". ", " ", ""]` |
 | Index | Pinecone document index; field `chunk_text` with built-in embedding + full-text search |
 | Contract record | `_id` = `<carrier>-s<NN>` (e.g. `nimbus-s06`); `chunk_text` (context line + section), `carrier`, `agreement_no`, `effective_date` (ISO), `file`, `section_number`, `section_title`, `page_start`, `page_end`, `text` |

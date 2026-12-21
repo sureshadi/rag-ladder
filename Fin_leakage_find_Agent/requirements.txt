@@ -1,0 +1,3 @@
+# Installs the fin_leakage_find_agent package in editable mode, with the dependencies listed in
+# pyproject.toml. Code changes take effect without reinstalling.
+-e .

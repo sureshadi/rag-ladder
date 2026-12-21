@@ -1,11 +1,11 @@
-"""Tests for section-based contract chunking, run against the four real PDFs in ../docs."""
+"""Tests for section-based contract chunking, run against the four real PDFs in ../vector-database/docs."""
 
 import unittest
 from unittest import mock
 
-from pinecone_rag import contract_chunker as cc
-from pinecone_rag import rag
-from pinecone_rag import store
+from fin_leakage_find_agent import contract_chunker as cc
+from fin_leakage_find_agent import rag
+from fin_leakage_find_agent import store
 from tests.fakes import FakeIndex
 from tests.test_store import make_pdf
 

@@ -4,7 +4,7 @@ import os
 import unittest
 from unittest import mock
 
-from pinecone_rag import store
+from fin_leakage_find_agent import store
 from tests.fakes import FakeIndex
 
 
@@ -208,10 +208,10 @@ class EnsureIndexTests(unittest.TestCase):
 
 
 class PathTests(unittest.TestCase):
-    """store.py lives inside the pinecone_rag package; its paths must still point outside it."""
+    """store.py lives inside the fin_leakage_find_agent package; its paths must still point outside it."""
 
     def test_project_dir_is_the_app_folder(self):
-        self.assertEqual(store.PROJECT_DIR.name, "pinecone-rag")
+        self.assertEqual(store.PROJECT_DIR.name, "Fin_leakage_find_Agent")
         self.assertTrue((store.PROJECT_DIR / "cli.py").is_file())
 
     def test_docs_dir_finds_the_contracts(self):

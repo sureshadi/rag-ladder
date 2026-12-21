@@ -6,9 +6,9 @@ From embeddings to a document chatbot, one rung at a time. Three small Python ap
 |---|---|---|---|
 | [embeddings-app](vector-database/embeddings-app/) | Converts text into an OpenAI embedding and shows the vector with summary stats | none | Command line |
 | [rag-app](vector-database/rag-app/) | Answers questions about the `.txt` files in `docs/` with LangChain, citing the passages it used | FAISS, a local index file | Command line |
-| [pinecone-rag](vector-database/pinecone-rag/) | The same RAG pipeline on Pinecone, plus a chatbot for uploading `.txt`, `.md` and PDF files. Contract PDFs are chunked one section at a time, and a carrier filter can narrow the search to one contract | Pinecone, a cloud index | Command line and Streamlit chatbot |
+| [Fin_leakage_find_Agent](Fin_leakage_find_Agent/) | The same RAG pipeline on Pinecone, plus a chatbot for uploading `.txt`, `.md` and PDF files. Contract PDFs are chunked one section at a time, and a carrier filter can narrow the search to one contract | Pinecone, a cloud index | Command line and Streamlit chatbot |
 
-All three use OpenAI's models. Embeddings come from `text-embedding-3-small` in the first two apps; pinecone-rag uses Pinecone's built-in `llama-text-embed-v2` instead. Answers come from `gpt-6.2-sol` by default.
+All three use OpenAI's models. Embeddings come from `text-embedding-3-small` in the first two apps; Fin_leakage_find_Agent uses Pinecone's built-in `llama-text-embed-v2` instead. Answers come from `gpt-6.2-sol` by default.
 
 ## Repository layout
 
@@ -19,20 +19,20 @@ vector-database/
 ├── embeddings-app/
 │   ├── embed.py             The whole app
 │   └── tests/
-├── rag-app/
-│   ├── rag.py               The whole app
-│   └── tests/
-└── pinecone-rag/
-    ├── pinecone_rag/        Python package shared by the CLI and the chatbot:
-    │   ├── config.py          Settings read from .env, with defaults and checks
-    │   ├── store.py           Pinecone storage (chunk, upsert, search, list, delete)
-    │   ├── contract_chunker.py  One chunk per contract section
-    │   └── rag.py             Retrieve, then generate a cited answer
-    ├── chatbot/app.py       Streamlit chatbot
-    ├── cli.py               Command line: ingest, ask, verify, list, delete
-    ├── tests/               Unit tests, with an in-memory fake Pinecone index
-    ├── images/              Screenshots used in its README
-    └── pyproject.toml       Package definition and dependencies
+└── rag-app/
+    ├── rag.py               The whole app
+    └── tests/
+Fin_leakage_find_Agent/      Pinecone RAG over carrier contracts; the base of the invoice price-leakage agent
+├── fin_leakage_find_agent/  Python package shared by the CLI and the chatbot:
+│   ├── config.py            Settings read from .env, with defaults and checks
+│   ├── store.py             Pinecone storage (chunk, upsert, search, list, delete)
+│   ├── contract_chunker.py  One chunk per contract section
+│   └── rag.py               Retrieve, then generate a cited answer
+├── chatbot/app.py           Streamlit chatbot
+├── cli.py                   Command line: ingest, ask, verify, list, delete
+├── tests/                   Unit tests, with an in-memory fake Pinecone index
+├── images/                  Screenshots used in its README
+└── pyproject.toml           Package definition and dependencies
 SQLite/                      Loads travel-insurance claims data from JSON into a local SQLite database
 ├── load_claims.py, schema.sql
 ├── claims_sql.py            Plain-English questions -> read-only SQL (text-to-SQL)
@@ -43,16 +43,16 @@ run_tests.sh                 Runs every app's tests and prints a summary
 .agents/skills/              Agent skills used while building the apps (see below)
 ```
 
-Every app keeps its unit tests in a `tests/` folder. embeddings-app and rag-app are each a single script; SQLite has a loader script plus a small chatbot. pinecone-rag is larger, so its shared code is a Python package, `pinecone_rag`. `pip install -r requirements.txt` installs that package in editable mode, alongside its dependencies. Run its commands from the `pinecone-rag` folder, and start the chatbot with `python -m streamlit run chatbot/app.py`. Its [Project layout](vector-database/pinecone-rag/README.md#project-layout) section has the details.
+Every app keeps its unit tests in a `tests/` folder. embeddings-app and rag-app are each a single script; SQLite has a loader script plus a small chatbot. Fin_leakage_find_Agent is larger, so its shared code is a Python package, `fin_leakage_find_agent`. `pip install -r requirements.txt` installs that package in editable mode, alongside its dependencies. Run its commands from the `Fin_leakage_find_Agent` folder, and start the chatbot with `python -m streamlit run chatbot/app.py`. Its [Project layout](Fin_leakage_find_Agent/README.md#project-layout) section has the details.
 
 ## Getting started
 
-You need Python 3.10 or later and an [OpenAI API key](https://platform.openai.com/api-keys). pinecone-rag also needs a [Pinecone API key](https://app.pinecone.io).
+You need Python 3.10 or later and an [OpenAI API key](https://platform.openai.com/api-keys). Fin_leakage_find_Agent also needs a [Pinecone API key](https://app.pinecone.io).
 
 Each app is self-contained, with its own dependencies and keys. To set one up:
 
 ```bash
-cd vector-database/rag-app          # or embeddings-app, pinecone-rag
+cd vector-database/rag-app          # or vector-database/embeddings-app, Fin_leakage_find_Agent
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -63,13 +63,13 @@ Then follow that app's README:
 
 - **embeddings-app:** `python embed.py "The quick brown fox"`
 - **rag-app:** `python rag.py "What did the President say about jobs?"`
-- **pinecone-rag:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `python -m streamlit run chatbot/app.py`. `python cli.py verify` checks whether an ingest would change anything, without uploading. See [Example runs](vector-database/pinecone-rag/README.md#example-runs) for real questions and their output.
+- **Fin_leakage_find_Agent:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `python -m streamlit run chatbot/app.py`. `python cli.py verify` checks whether an ingest would change anything, without uploading. See [Example runs](Fin_leakage_find_Agent/README.md#example-runs) for real questions and their output.
 
 Keep keys in `.env`, which git ignores. Never put real keys in `.env.example`, because that file is committed.
 
-## Configuration (pinecone-rag)
+## Configuration (Fin_leakage_find_Agent)
 
-Besides the API keys, pinecone-rag reads these settings from its `.env`, so they can change without touching the code. All are optional and default to the values below. `pinecone_rag/config.py` reads and checks them, and `.env.example` lists them commented out.
+Besides the API keys, Fin_leakage_find_Agent reads these settings from its `.env`, so they can change without touching the code. All are optional and default to the values below. `fin_leakage_find_agent/config.py` reads and checks them, and `.env.example` lists them commented out.
 
 | Group | Setting | Default |
 |---|---|---|
@@ -81,38 +81,38 @@ Besides the API keys, pinecone-rag reads these settings from its `.env`, so they
 | | `CHUNK_OVERLAP` (must be smaller than `CHUNK_SIZE`) | `50` |
 | Pinecone | `PINECONE_INDEX` | `rag-docs` |
 | | `PINECONE_NAMESPACE` | `__default__` |
-| Docs folder | `DOCS_DIR` (default for `ingest`, `verify` and "Load sample docs") | `../docs` |
+| Docs folder | `DOCS_DIR` (default for `ingest`, `verify` and "Load sample docs") | `../vector-database/docs` |
 
 - **Re-ingest after changing chunking.** The new sizes apply only to files uploaded afterwards; `python cli.py verify` shows which stored files differ. Contracts are always one chunk per section.
 - **The command line and chatbot still override.** `--k`, `--model` and the sidebar controls beat the `.env` defaults, and a variable set in the shell beats `.env`.
 - **Bad values stop the app** with a plain message, such as `Bad setting in .env: CHUNK_SIZE must be a whole number, got 'big'`.
 - **The tests always use the defaults**, whatever `.env` says.
 
-embeddings-app and rag-app keep their settings in the code. See pinecone-rag's [Configuration](vector-database/pinecone-rag/README.md#configuration) section for details.
+embeddings-app and rag-app keep their settings in the code. See Fin_leakage_find_Agent's [Configuration](Fin_leakage_find_Agent/README.md#configuration) section for details.
 
 ## How the RAG apps work
 
 1. **Chunk.** Documents are split into chunks, using one of two strategies:
-   - **Fixed-size chunks** (both apps): at most 500 characters, with 50 characters of overlap (`CHUNK_SIZE` / `CHUNK_OVERLAP` in pinecone-rag). The splitter (LangChain's `RecursiveCharacterTextSplitter`) tries line breaks first, then sentence ends, then spaces.
-   - **Section chunks** (pinecone-rag, contract PDFs): one chunk per top-level section, described below.
+   - **Fixed-size chunks** (both apps): at most 500 characters, with 50 characters of overlap (`CHUNK_SIZE` / `CHUNK_OVERLAP` in Fin_leakage_find_Agent). The splitter (LangChain's `RecursiveCharacterTextSplitter`) tries line breaks first, then sentence ends, then spaces.
+   - **Section chunks** (Fin_leakage_find_Agent, contract PDFs): one chunk per top-level section, described below.
 2. **Embed and store.** Each chunk becomes a vector and goes into FAISS or Pinecone.
-3. **Retrieve.** A question is embedded the same way, and the closest chunks are found (4 by default; `RAG_TOP_K` in pinecone-rag). In pinecone-rag, an optional carrier filter limits the search to one contract.
+3. **Retrieve.** A question is embedded the same way, and the closest chunks are found (4 by default; `RAG_TOP_K` in Fin_leakage_find_Agent). In Fin_leakage_find_Agent, an optional carrier filter limits the search to one contract.
 4. **Generate.** The chunks and the question go to the OpenAI model. It is told to answer only from those chunks, cite them like `[1]`, and say so when the answer isn't there.
 
-**Follow-up questions (pinecone-rag).** The chatbot and the interactive `python cli.py ask` mode send the last 3 exchanges (`RAG_HISTORY_TURNS`) along with each question, so a follow-up such as "How does Nimbus handle dispute resolution compared to that?" makes sense. Each earlier exchange carries two extra details:
+**Follow-up questions (Fin_leakage_find_Agent).** The chatbot and the interactive `python cli.py ask` mode send the last 3 exchanges (`RAG_HISTORY_TURNS`) along with each question, so a follow-up such as "How does Nimbus handle dispute resolution compared to that?" makes sense. Each earlier exchange carries two extra details:
 
 - **The carrier filter**, if one was used. The question is marked like `[Searched only the Vertex contract] provide me details of dispute resolution`.
 - **The sources the earlier answer cited**, listed under it.
 
 Without these, the model couldn't tell which contract an earlier answer covered. It also read the earlier answer's `[2]` as the new passage `[2]`. In testing, that made it claim its correct Vertex answer had "misstated Nimbus's dispute terms". The prompt now also says that citation numbers in earlier answers refer to that answer's own sources.
 
-Retrieval still uses only the current question. A follow-up as vague as "what about Nimbus?" can therefore fetch the wrong section, so name the topic in a follow-up. [Chatbot example 5](vector-database/pinecone-rag/README.md#chatbot-example-runs) shows a follow-up working.
+Retrieval still uses only the current question. A follow-up as vague as "what about Nimbus?" can therefore fetch the wrong section, so name the topic in a follow-up. [Chatbot example 5](Fin_leakage_find_Agent/README.md#chatbot-example-runs) shows a follow-up working.
 
-## Contract chunking (pinecone-rag)
+## Contract chunking (Fin_leakage_find_Agent)
 
-Contracts are written in numbered sections, and a question is usually about one of them, such as "What is the early termination fee?". Cutting a contract every 500 characters would separate a clause from its section header and mix neighbouring sections. pinecone-rag therefore gives each section its own chunk. It uses this for any PDF with at least three numbered headers in sequence (`1.`, `2.`, `3.`, …), and fixed-size chunks for everything else.
+Contracts are written in numbered sections, and a question is usually about one of them, such as "What is the early termination fee?". Cutting a contract every 500 characters would separate a clause from its section header and mix neighbouring sections. Fin_leakage_find_Agent therefore gives each section its own chunk. It uses this for any PDF with at least three numbered headers in sequence (`1.`, `2.`, `3.`, …), and fixed-size chunks for everything else.
 
-The rules, in [contract_chunker.py](vector-database/pinecone-rag/pinecone_rag/contract_chunker.py):
+The rules, in [contract_chunker.py](Fin_leakage_find_Agent/fin_leakage_find_agent/contract_chunker.py):
 
 1. **Split only at top-level headers:** a number, a full stop, a space, then a capitalised title, such as `6. Early Termination`. Sub-clauses such as `6.1` stay inside their section, along with any table in it. A header must be the next number in sequence, so a wrapped line that happens to start with "5. " isn't mistaken for one.
 2. **Read the whole document first.** A section that crosses a page break stays one chunk, and the chunk records the pages it starts and ends on.
@@ -143,8 +143,8 @@ Citations then read like *Vertex, Agreement VM-EA-27-1093, Section 5. Billing an
 Chunk IDs are deterministic (`nimbus-s06`, `sotu_address_obama.txt#42`), so re-ingesting an unchanged file overwrites the same chunks and the chunk count stays the same. To confirm this without uploading anything, run:
 
 ```bash
-cd vector-database/pinecone-rag
-.venv/bin/python cli.py verify                 # every file in ../docs
+cd Fin_leakage_find_Agent
+.venv/bin/python cli.py verify                 # every file in ../vector-database/docs
 .venv/bin/python cli.py verify notes.md a.pdf  # specific files or folders
 ```
 
@@ -204,7 +204,7 @@ GROUP BY t.claim_id;
 
 ## Tests
 
-Each app has unit tests in its `tests/` folder. They need no API keys or network: they use fake embeddings, fake models and, for pinecone-rag, an in-memory stand-in for Pinecone (`tests/fakes.py`).
+Each app has unit tests in its `tests/` folder. They need no API keys or network: they use fake embeddings, fake models and, for Fin_leakage_find_Agent, an in-memory stand-in for Pinecone (`tests/fakes.py`).
 
 To run every app's tests at once, from the repository root (each app's `.venv` must be set up first, as in Getting started):
 
@@ -215,7 +215,7 @@ To run every app's tests at once, from the repository root (each app's `.venv` m
 It runs each app with its own virtual environment, prints one line per app, and exits with code 1 if any app fails or has no `.venv`. To run one app's tests:
 
 ```bash
-cd vector-database/<app>
+cd <app folder>                     # e.g. vector-database/rag-app, SQLite or Fin_leakage_find_Agent
 .venv/bin/python -m unittest -v
 ```
 

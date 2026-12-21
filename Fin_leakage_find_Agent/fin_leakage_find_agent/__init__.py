@@ -1,4 +1,4 @@
-"""pinecone_rag: retrieval-augmented generation over documents stored in Pinecone.
+"""fin_leakage_find_agent: retrieval-augmented generation over documents stored in Pinecone.
 
 Modules:
     store             Pinecone storage: load and chunk files, upsert, search, list, delete.

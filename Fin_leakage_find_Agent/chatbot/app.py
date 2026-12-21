@@ -1,6 +1,6 @@
 """Local document chatbot: upload files to Pinecone and ask questions about them.
 
-Run from the pinecone-rag folder:  python -m streamlit run chatbot/app.py
+Run from the Fin_leakage_find_Agent folder:  python -m streamlit run chatbot/app.py
 """
 
 import streamlit as st
@@ -8,7 +8,7 @@ import streamlit as st
 st.set_page_config(page_title="Document chatbot", layout="wide")
 
 try:
-    from pinecone_rag import config, rag, store
+    from fin_leakage_find_agent import config, rag, store
 except ValueError as error:  # config.ConfigError: a setting in .env has a bad value
     st.error(f"Bad setting in .env: {error}")
     st.stop()
@@ -18,7 +18,7 @@ st.title("Chat with your documents")
 
 missing = store.missing_keys()
 if missing:
-    st.error(f"Missing {', '.join(missing)}. Add them to .env in the pinecone-rag folder, then reload.")
+    st.error(f"Missing {', '.join(missing)}. Add them to .env in the Fin_leakage_find_Agent folder, then reload.")
     st.code("cp .env.example .env\n# then edit .env:\nOPENAI_API_KEY=sk-...\nPINECONE_API_KEY=pcsk_...", language="bash")
     st.stop()
 

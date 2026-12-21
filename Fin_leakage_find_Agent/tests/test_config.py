@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from pinecone_rag import config, rag, store
-from pinecone_rag.config import ConfigError
+from fin_leakage_find_agent import config, rag, store
+from fin_leakage_find_agent.config import ConfigError
 
 
 class DefaultTests(unittest.TestCase):
@@ -19,7 +19,7 @@ class DefaultTests(unittest.TestCase):
         self.assertEqual((s["top_k"], s["history_turns"]), (4, 3))
         self.assertEqual((s["chunk_size"], s["chunk_overlap"]), (500, 50))
         self.assertEqual((s["index_name"], s["namespace"]), ("rag-docs", "__default__"))
-        self.assertEqual(s["docs_dir"], (config.PROJECT_DIR.parent / "docs").resolve())
+        self.assertEqual(s["docs_dir"], (config.PROJECT_DIR.parent / "vector-database" / "docs").resolve())
 
     def test_blank_values_fall_back_to_defaults(self):
         self.assertEqual(config.read({"CHUNK_SIZE": "  ", "OPENAI_MODEL": ""})["chunk_size"], 500)

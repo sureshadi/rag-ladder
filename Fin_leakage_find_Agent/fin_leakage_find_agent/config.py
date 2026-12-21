@@ -11,7 +11,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# This file is in pinecone-rag/pinecone_rag/; .env lives in pinecone-rag/.
+# This file is in Fin_leakage_find_Agent/fin_leakage_find_agent/; .env lives in Fin_leakage_find_Agent/.
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 DEFAULTS = {
@@ -23,7 +23,7 @@ DEFAULTS = {
     "CHUNK_OVERLAP": "50",
     "PINECONE_INDEX": "rag-docs",
     "PINECONE_NAMESPACE": "__default__",
-    "DOCS_DIR": "../docs",  # relative paths are relative to the pinecone-rag folder
+    "DOCS_DIR": "../vector-database/docs",  # relative paths are relative to the Fin_leakage_find_Agent folder
 }
 
 MAX_TOP_K = 10  # the chatbot's "Chunks to retrieve" slider goes up to 10

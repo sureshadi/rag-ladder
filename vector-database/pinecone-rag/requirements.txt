@@ -1,3 +1,0 @@
-# Installs the pinecone_rag package in editable mode, with the dependencies listed in
-# pyproject.toml. Code changes take effect without reinstalling.
--e .

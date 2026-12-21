@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Command line for the Pinecone RAG app.
+"""Command line for Fin_leakage_find_Agent (Pinecone RAG).
 
-    python cli.py ingest                 # chunk and upload ../docs
+    python cli.py ingest                 # chunk and upload ../vector-database/docs
     python cli.py ingest notes.md a.pdf  # upload specific files or folders
     python cli.py ask "What did the President say about jobs?"
     python cli.py ask                    # interactive mode
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 try:
-    from pinecone_rag import rag, store
+    from fin_leakage_find_agent import rag, store
 except ValueError as error:  # config.ConfigError: a setting in .env has a bad value
     sys.exit(f"Bad setting in .env: {error}")
 

@@ -7,8 +7,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 import cli
-from pinecone_rag import rag
-from pinecone_rag import store
+from fin_leakage_find_agent import rag
+from fin_leakage_find_agent import store
 from tests.fakes import FakeIndex
 
 

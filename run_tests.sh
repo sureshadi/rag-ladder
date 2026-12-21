@@ -8,7 +8,7 @@ cd "$(dirname "$0")" || exit 1
 APPS=(
   vector-database/embeddings-app
   vector-database/rag-app
-  vector-database/pinecone-rag
+  Fin_leakage_find_Agent
   SQLite
 )
 

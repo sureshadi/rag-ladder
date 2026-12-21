@@ -11,8 +11,8 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 import cli
-from pinecone_rag import rag
-from pinecone_rag import store
+from fin_leakage_find_agent import rag
+from fin_leakage_find_agent import store
 from tests.fakes import FakeIndex
 
 CONTRACT_FILES = [
