@@ -3,6 +3,7 @@
     report = check_files(invoice_json, contract_json, matches_json)
     print(format_text(report))           # or report.model_dump_json(indent=2)
 
+Invoice and contract are JSON files or PDFs (read by extract.py through an LLM).
 Matches come from a hand-written JSON list of LineMatch (repeatable, offline), or from a
 matching.Matcher (SKU, fuzzy, then Pinecone and an LLM judge for the lines those cannot settle).
 """
@@ -77,12 +78,25 @@ def load_matches(path: Path) -> dict[str, LineMatch]:
     return {m.line_id: m for m in matches}
 
 
-def load_contract(path: Path) -> Contract:
-    return Contract.model_validate_json(Path(path).read_text())
+# extractor(path, kind) reads a PDF into an Invoice or Contract (extract.extract_pdf with a model).
+Extractor = Callable[[Path, str], "Invoice | Contract"]
 
 
-def load_invoice(path: Path) -> Invoice:
-    return Invoice.model_validate_json(Path(path).read_text())
+def _load(path: Path, kind: str, model, extractor: Extractor | None):
+    path = Path(path)
+    if path.suffix.lower() == ".pdf":
+        if extractor is None:
+            raise ValueError(f"{path.name}: reading a PDF needs an extractor (an LLM)")
+        return extractor(path, kind)
+    return model.model_validate_json(path.read_text())
+
+
+def load_contract(path: Path, extractor: Extractor | None = None) -> Contract:
+    return _load(path, "contract", Contract, extractor)
+
+
+def load_invoice(path: Path, extractor: Extractor | None = None) -> Invoice:
+    return _load(path, "invoice", Invoice, extractor)
 
 
 def check_files(
@@ -91,11 +105,12 @@ def check_files(
     matches_path: Path | None = None,
     make_matcher: Callable[[Contract], Matcher] | None = None,
     policy: ComparisonPolicy = DEFAULT_POLICY,
+    extractor: Extractor | None = None,
 ) -> InvoiceReport:
     """With matches_path, use those matches. Otherwise run make_matcher's matcher
-    (default: an offline Matcher, which uses no Pinecone and no LLM)."""
-    invoice = load_invoice(invoice_path)
-    contract = load_contract(contract_path)
+    (default: an offline Matcher, which uses no Pinecone and no LLM). PDFs need an extractor."""
+    invoice = load_invoice(invoice_path, extractor)
+    contract = load_contract(contract_path, extractor)
     if matches_path is not None:
         matches = load_matches(matches_path)
     else:

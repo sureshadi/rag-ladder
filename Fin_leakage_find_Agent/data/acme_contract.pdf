@@ -1,0 +1,65 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1894 >>
+stream
+BT
+14 TL
+50 750 Td
+/F1 10 Tf (Fictional sample document for training use only. All companies are fictional.) Tj T*
+/F1 10 Tf () Tj T*
+/F2 12 Tf (OFFICE SUPPLY AGREEMENT C-2026-ACME) Tj T*
+/F1 10 Tf (Contract ID: C-2026-ACME) Tj T*
+/F1 10 Tf (This agreement is made between Acme Office Supply, Inc. \(the "Vendor"\) and Example Buyer Corp. \(the "Buyer"\).) Tj T*
+/F1 10 Tf (Term: from January 1, 2026 to December 31, 2026.) Tj T*
+/F1 10 Tf (All prices are in USD and exclude tax.) Tj T*
+/F1 10 Tf () Tj T*
+/F2 12 Tf (1. Agreed prices) Tj T*
+/F1 10 Tf (The Vendor will invoice the items below at these unit prices.) Tj T*
+/F1 10 Tf (1. Wireless Mouse \(item ID MOUSE-01, SKU MOUSE-01\): $15.00 each.) Tj T*
+/F1 10 Tf (2. Laptop Charger 65W \(item ID CHG-65W, SKU CHG-65W\): $29.00 each.) Tj T*
+/F1 10 Tf (3. Premium cardstock, box of 10 sheets \(item ID CARD-BOX10, SKU CARD-BOX10\): $10.00 per box.) Tj T*
+/F1 10 Tf (    One box contains 10 pieces.) Tj T*
+/F1 10 Tf (4. On-site IT support \(item ID SUP-HR, SKU SUP-HR\): $85.00 per hour.) Tj T*
+/F1 10 Tf (    Special rate \(holiday support rate\): $75.00 per hour from December 1, 2026 to December 31, 2026.) Tj T*
+/F1 10 Tf (5. Ground coffee, house blend \(item ID COF-KG, SKU COF-KG\): $4.50 per kg.) Tj T*
+/F1 10 Tf (6. USB-C cable, 1 m \(item ID USBC-1M, SKU USBC-1M\): $8.00 each.) Tj T*
+/F1 10 Tf (    For orders of 50 or more, the price is $6.50 each.) Tj T*
+/F1 10 Tf (7. Toner cartridge X5 \(item ID TONER-X5, SKU TONER-X5\): $80.00 each.) Tj T*
+/F1 10 Tf (    A negotiated discount of 10% applies to this item.) Tj T*
+/F1 10 Tf (8. Keyboard wrist rest \(item ID WRIST-01, SKU WRIST-01\): $15.00 each.) Tj T*
+/F1 10 Tf () Tj T*
+/F2 12 Tf (2. Invoicing) Tj T*
+/F1 10 Tf (Invoices must show the SKU, quantity, unit and unit price for each line.) Tj T*
+/F1 10 Tf (Items not listed in section 1 require a separate written quote.) Tj T*
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000002260 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2396
+%%EOF
