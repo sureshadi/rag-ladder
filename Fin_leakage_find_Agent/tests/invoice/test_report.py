@@ -7,12 +7,13 @@ import unittest
 from decimal import Decimal
 from unittest import mock
 
-import cli
-from fin_leakage_find_agent import report, store
-from fin_leakage_find_agent.models import InvoiceReport, LineMatch, MatchMethod, Status
+from fin_leakage_find_agent import cli
+from fin_leakage_find_agent.invoice import report
+from fin_leakage_find_agent import store
+from fin_leakage_find_agent.invoice.models import InvoiceReport, LineMatch, MatchMethod, Status
 from tests.fakes import FakeIndex
 
-from .invoice_helpers import SAMPLE_CONTRACT, SAMPLE_INVOICE, SAMPLE_MATCHES, FakeJudgeLLM, contract, invoice, line
+from .helpers import SAMPLE_CONTRACT, SAMPLE_INVOICE, SAMPLE_MATCHES, FakeJudgeLLM, contract, invoice, line
 
 EXPECTED = {
     "L1": Status.MISMATCH, "L2": Status.MATCH, "L3": Status.MATCH, "L4": Status.MISMATCH, "L5": Status.MATCH,

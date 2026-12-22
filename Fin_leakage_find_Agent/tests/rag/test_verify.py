@@ -8,7 +8,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-import cli
+from fin_leakage_find_agent import cli
 from fin_leakage_find_agent import store
 from tests.fakes import FakeIndex
 

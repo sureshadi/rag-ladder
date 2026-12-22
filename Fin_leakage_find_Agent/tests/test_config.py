@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from fin_leakage_find_agent import config, rag, store
+from fin_leakage_find_agent import config, store
+from fin_leakage_find_agent.rag import rag
 from fin_leakage_find_agent.config import ConfigError
 
 

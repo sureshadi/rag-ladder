@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
-from .config import SETTINGS
-from .store import Match, Store
+from ..config import SETTINGS
+from ..store import Match, Store
 
 # Changeable in .env (see config.py).
 CHAT_MODELS = SETTINGS["chat_models"]

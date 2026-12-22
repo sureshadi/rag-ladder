@@ -8,11 +8,11 @@ from unittest import mock
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from fin_leakage_find_agent import rag
+from fin_leakage_find_agent.rag import rag
 from fin_leakage_find_agent import store
 from tests.fakes import FakeIndex
 
-APP = str(Path(__file__).resolve().parent.parent / "chatbot" / "app.py")
+APP = str(Path(__file__).resolve().parents[2] / "fin_leakage_find_agent" / "app" / "streamlit_app.py")
 
 
 class ChatbotTests(unittest.TestCase):

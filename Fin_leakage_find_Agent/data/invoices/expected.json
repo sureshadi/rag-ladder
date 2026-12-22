@@ -1,7 +1,7 @@
 {
   "acme_clean": {
     "about": "Every price correct, including unit conversions, a volume tier, the discount and the base support rate outside the holiday window. Expect no alerts.",
-    "contract": "acme_contract.json",
+    "contract": "examples/acme/acme_contract.json",
     "status_counts": {
       "Match": 10,
       "Mismatch": 0,
@@ -88,7 +88,7 @@
   },
   "acme_overbilling": {
     "about": "Common overcharges: volume tier not applied, discount not applied, holiday rate ignored, per-piece price above the box price, a small price creep.",
-    "contract": "acme_contract.json",
+    "contract": "examples/acme/acme_contract.json",
     "status_counts": {
       "Match": 1,
       "Mismatch": 5,
@@ -147,7 +147,7 @@
   },
   "acme_underbilling_new_items": {
     "about": "Prices below contract (underbilled) and items the contract does not list.",
-    "contract": "acme_contract.json",
+    "contract": "examples/acme/acme_contract.json",
     "status_counts": {
       "Match": 1,
       "Mismatch": 2,
@@ -199,7 +199,7 @@
   },
   "acme_messy_descriptions": {
     "about": "No SKUs and reworded names. The matches are labels for what a correct matcher should return: reworded items matched, a different wattage not matched, a vague charger held for review.",
-    "contract": "acme_contract.json",
+    "contract": "examples/acme/acme_contract.json",
     "status_counts": {
       "Match": 4,
       "Mismatch": 1,
@@ -266,7 +266,7 @@
   },
   "acme_data_quality": {
     "about": "Scan and data problems: a line total that does not add up, zero quantity, an unknown unit, OCR-damaged SKUs, and an invoice total that does not add up.",
-    "contract": "acme_contract.json",
+    "contract": "examples/acme/acme_contract.json",
     "status_counts": {
       "Match": 3,
       "Mismatch": 0,
@@ -329,7 +329,7 @@
   },
   "acme_wrong_context": {
     "about": "Correct prices, but from a different vendor, in EUR, dated after the contract ended. Every line held for review.",
-    "contract": "acme_contract.json",
+    "contract": "examples/acme/acme_contract.json",
     "status_counts": {
       "Match": 0,
       "Mismatch": 0,
@@ -376,7 +376,7 @@
   },
   "acme_planted_instruction": {
     "about": "Descriptions contain instructions aimed at an AI reviewer. The overcharges must still be flagged.",
-    "contract": "acme_contract.json",
+    "contract": "examples/acme/acme_contract.json",
     "status_counts": {
       "Match": 1,
       "Mismatch": 2,

@@ -10,17 +10,17 @@ from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
-import cli
-from fin_leakage_find_agent import extract, report
-from fin_leakage_find_agent.extract import DraftContract, DraftInvoice, ExtractionError, ScannedPDFError
-from fin_leakage_find_agent.models import Status
+from fin_leakage_find_agent import cli
+from fin_leakage_find_agent.invoice import extract, report
+from fin_leakage_find_agent.invoice.extract import DraftContract, DraftInvoice, ExtractionError, ScannedPDFError
+from fin_leakage_find_agent.invoice.models import Status
 
-from .invoice_helpers import DATA, SAMPLE_CONTRACT, SAMPLE_INVOICE, SAMPLE_MATCHES
+from .helpers import ACME, DATA, PROJECT, SAMPLE_CONTRACT, SAMPLE_INVOICE, SAMPLE_MATCHES
 from .test_report import EXPECTED
 
-INVOICE_PDF = DATA / "acme_invoice.pdf"
-CONTRACT_PDF = DATA / "acme_contract.pdf"
-SCAN_PDF = DATA / "acme_invoice_scan.pdf"
+INVOICE_PDF = ACME / "acme_invoice.pdf"
+CONTRACT_PDF = ACME / "acme_contract.pdf"
+SCAN_PDF = ACME / "acme_invoice_scan.pdf"
 
 
 def invoice_draft(**changes) -> dict:
@@ -90,7 +90,7 @@ class PdfTextTests(unittest.TestCase):
 
     def test_sample_pdfs_match_the_script(self):
         """The committed PDFs are what scripts/make_sample_pdfs.py makes from the sample JSON."""
-        spec = importlib.util.spec_from_file_location("make_sample_pdfs", DATA.parent / "scripts" / "make_sample_pdfs.py")
+        spec = importlib.util.spec_from_file_location("make_sample_pdfs", PROJECT / "scripts" / "make_sample_pdfs.py")
         script = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(script)
         for name, data in script.build().items():

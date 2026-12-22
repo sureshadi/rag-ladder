@@ -3,11 +3,11 @@
 import unittest
 from unittest import mock
 
-from fin_leakage_find_agent import contract_chunker as cc
-from fin_leakage_find_agent import rag
+from fin_leakage_find_agent.rag import contract_chunker as cc
+from fin_leakage_find_agent.rag import rag
 from fin_leakage_find_agent import store
 from tests.fakes import FakeIndex
-from tests.test_store import make_pdf
+from tests.rag.test_store import make_pdf
 
 # file -> (carrier, full carrier name used in the context line, agreement number)
 CONTRACTS = {

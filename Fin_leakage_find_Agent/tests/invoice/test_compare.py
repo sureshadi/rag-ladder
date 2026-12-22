@@ -4,11 +4,11 @@ import unittest
 from datetime import date
 from decimal import Decimal
 
-from fin_leakage_find_agent.compare import ComparisonPolicy, compare_price, normalize_vendor
-from fin_leakage_find_agent.models import ReasonCode as R
-from fin_leakage_find_agent.models import Status
+from fin_leakage_find_agent.invoice.compare import ComparisonPolicy, compare_price, normalize_vendor
+from fin_leakage_find_agent.invoice.models import ReasonCode as R
+from fin_leakage_find_agent.invoice.models import Status
 
-from .invoice_helpers import check, contract, item, line, match
+from .helpers import check, contract, item, line, match
 
 BOX_OF_10 = dict(item_id="CARD", description="Cardstock, box of 10", unit_price="10.00", unit="box",
                  pack_sizes=[{"unit": "box", "quantity": "10", "of_unit": "each"}])

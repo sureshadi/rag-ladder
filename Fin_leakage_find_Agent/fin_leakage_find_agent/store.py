@@ -81,7 +81,7 @@ def chunk_file(name: str, data: bytes) -> list[dict]:
     {_id: '<file>#<n>', chunk_text, file, chunk[, page]}.
     """
     if Path(name).suffix.lower() == ".pdf":
-        from . import contract_chunker
+        from .rag import contract_chunker
 
         records = contract_chunker.chunk_contract(name, data)
         if records is not None:

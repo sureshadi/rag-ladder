@@ -17,9 +17,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-from .config import SETTINGS
+from ..config import SETTINGS
 from .models import Contract, ContractItem
-from .store import BATCH_SIZE, TEXT_FIELD, Store, _iter_ids
+from ..store import BATCH_SIZE, TEXT_FIELD, Store, _iter_ids
 
 ITEMS_NAMESPACE = SETTINGS["items_namespace"]
 SEPARATOR = "::"

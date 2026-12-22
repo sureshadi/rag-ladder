@@ -6,13 +6,15 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from fin_leakage_find_agent.compare import evaluate_line
-from fin_leakage_find_agent.models import Contract, ContractItem, Invoice, InvoiceLine, LineMatch
+from fin_leakage_find_agent.invoice.compare import evaluate_line
+from fin_leakage_find_agent.invoice.models import Contract, ContractItem, Invoice, InvoiceLine, LineMatch
 
-DATA = Path(__file__).resolve().parent.parent / "data"
-SAMPLE_INVOICE = DATA / "acme_invoice.json"
-SAMPLE_CONTRACT = DATA / "acme_contract.json"
-SAMPLE_MATCHES = DATA / "acme_matches.json"
+PROJECT = Path(__file__).resolve().parents[2]
+DATA = PROJECT / "data"
+ACME = DATA / "examples" / "acme"  # the 10-line example from the design doc
+SAMPLE_INVOICE = ACME / "acme_invoice.json"
+SAMPLE_CONTRACT = ACME / "acme_contract.json"
+SAMPLE_MATCHES = ACME / "acme_matches.json"
 
 
 def item(**overrides) -> ContractItem:

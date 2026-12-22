@@ -24,7 +24,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, ValidationError
 
 from .models import Contract, Invoice
-from .store import read_file
+from ..store import read_file
 
 ATTEMPTS = 3
 MIN_TEXT = 20  # fewer characters than this in the text layer: treat the PDF as a scan

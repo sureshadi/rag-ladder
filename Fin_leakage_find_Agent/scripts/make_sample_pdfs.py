@@ -4,10 +4,10 @@
     python scripts/make_sample_pdfs.py          # text PDFs (identical bytes on every run)
     python scripts/make_sample_pdfs.py --scan   # also recreate the scan sample (its bytes vary per run)
 
-Creates, from data/acme_invoice.json and data/acme_contract.json:
-    data/acme_invoice.pdf        text PDF of the 10-line invoice (L10's misprinted $105.00 included)
-    data/acme_contract.pdf       text PDF of the price list, terms written out in sentences
-    data/acme_invoice_scan.pdf   image-only PDF (no text layer), to test the "scanned" message
+Creates, from data/examples/acme/acme_invoice.json and acme_contract.json (all in data/examples/acme/):
+    acme_invoice.pdf        text PDF of the 10-line invoice (L10's misprinted $105.00 included)
+    acme_contract.pdf       text PDF of the price list, terms written out in sentences
+    acme_invoice_scan.pdf   image-only PDF (no text layer), to test the "scanned" message
 and, for every data/invoices/<name>.json, data/invoices/<name>.pdf.
 
 The text PDFs are written byte by byte (no PDF library), so they come out identical on every run.
@@ -23,6 +23,7 @@ from decimal import Decimal
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
+ACME = "examples/acme"  # the design-doc example, relative to DATA
 NOTE = "Fictional sample document for training use only. All companies are fictional."
 
 
@@ -180,9 +181,9 @@ def sample_invoices() -> list[Path]:
 
 def build() -> dict[str, bytes]:
     """Relative path in data/ -> PDF bytes, for every text PDF."""
-    inv = json.loads((DATA / "acme_invoice.json").read_text())
-    con = json.loads((DATA / "acme_contract.json").read_text())
-    pdfs = {"acme_invoice.pdf": pdf_bytes(invoice_lines(inv)), "acme_contract.pdf": pdf_bytes(contract_lines(con))}
+    inv = json.loads((DATA / ACME / "acme_invoice.json").read_text())
+    con = json.loads((DATA / ACME / "acme_contract.json").read_text())
+    pdfs = {f"{ACME}/acme_invoice.pdf": pdf_bytes(invoice_lines(inv)), f"{ACME}/acme_contract.pdf": pdf_bytes(contract_lines(con))}
     for path in sample_invoices():
         pdfs[f"invoices/{path.stem}.pdf"] = pdf_bytes(invoice_lines(json.loads(path.read_text())))
     return pdfs
@@ -192,11 +193,11 @@ def main() -> int:
     for name, data in build().items():
         (DATA / name).write_bytes(data)
         print(f"wrote data/{name}")
-    scan = DATA / "acme_invoice_scan.pdf"
+    scan = DATA / ACME / "acme_invoice_scan.pdf"
     if "--scan" in sys.argv[1:] or not scan.exists():
-        inv = json.loads((DATA / "acme_invoice.json").read_text())
+        inv = json.loads((DATA / ACME / "acme_invoice.json").read_text())
         scan_pdf(invoice_lines(inv), scan)
-        print("wrote data/acme_invoice_scan.pdf")
+        print(f"wrote data/{ACME}/acme_invoice_scan.pdf")
     return 0
 
 

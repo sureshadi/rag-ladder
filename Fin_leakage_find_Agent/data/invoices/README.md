@@ -1,7 +1,7 @@
 # Sample invoices
 
 Eighteen fictional invoices for testing Fin_leakage_find_Agent, each aimed at one kind of situation.
-Seven are against the Acme office-supply contract (`../acme_contract.json`); eleven are monthly
+Seven are against the Acme office-supply contract (`../examples/acme/acme_contract.json`); eleven are monthly
 phone bills against the four carrier agreements in `../../../vector-database/docs`, whose price
 lists are in `../contracts/` (typed in from the PDFs).
 
@@ -13,7 +13,7 @@ For each invoice:
   `cli.py check ... --matches` runs offline and gives the same result every time.
 - `expected.json`: the result worked out by hand for every line (status, reason codes, dollar
   difference) and every invoice (counts, overbilled, underbilled, held for review, not in contract, flags).
-  `tests/test_sample_invoices.py` checks the engine against it.
+  `tests/invoice/test_sample_invoices.py` checks the engine against it.
 
 The two `Nimbus_Invoice_*` invoices came with their own PDFs, made by another tool with a
 different layout. Their JSON was typed in from the PDF, and they are marked `"pdf": "supplied"` in

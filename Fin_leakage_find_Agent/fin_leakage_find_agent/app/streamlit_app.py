@@ -1,6 +1,6 @@
 """Local document chatbot: upload files to Pinecone and ask questions about them.
 
-Run from the Fin_leakage_find_Agent folder:  python -m streamlit run chatbot/app.py
+Run from the Fin_leakage_find_Agent folder:  python -m streamlit run fin_leakage_find_agent/app/streamlit_app.py
 """
 
 import streamlit as st
@@ -8,7 +8,8 @@ import streamlit as st
 st.set_page_config(page_title="Document chatbot", layout="wide")
 
 try:
-    from fin_leakage_find_agent import config, rag, store
+    from fin_leakage_find_agent import config, store
+    from fin_leakage_find_agent.rag import rag
 except ValueError as error:  # config.ConfigError: a setting in .env has a bad value
     st.error(f"Bad setting in .env: {error}")
     st.stop()

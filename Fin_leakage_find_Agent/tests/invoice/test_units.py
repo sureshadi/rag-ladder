@@ -3,8 +3,8 @@
 import unittest
 from decimal import Decimal
 
-from fin_leakage_find_agent.money import fmt_amount, fmt_price, fmt_qty, fmt_signed, qty_phrase
-from fin_leakage_find_agent.units import conversion_factor, normalize_unit
+from fin_leakage_find_agent.invoice.money import fmt_amount, fmt_price, fmt_qty, fmt_signed, qty_phrase
+from fin_leakage_find_agent.invoice.units import conversion_factor, normalize_unit
 
 
 class NormalizeTests(unittest.TestCase):

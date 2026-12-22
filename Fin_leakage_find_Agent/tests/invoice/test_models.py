@@ -6,9 +6,9 @@ from decimal import Decimal
 
 from pydantic import ValidationError
 
-from fin_leakage_find_agent.models import LineMatch
+from fin_leakage_find_agent.invoice.models import LineMatch
 
-from .invoice_helpers import contract, invoice, item, line
+from .helpers import contract, invoice, item, line
 
 
 class ContractValidationTests(unittest.TestCase):

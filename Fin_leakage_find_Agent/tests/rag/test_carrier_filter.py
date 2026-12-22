@@ -10,8 +10,8 @@ from unittest import mock
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-import cli
-from fin_leakage_find_agent import rag
+from fin_leakage_find_agent import cli
+from fin_leakage_find_agent.rag import rag
 from fin_leakage_find_agent import store
 from tests.fakes import FakeIndex
 
@@ -21,7 +21,7 @@ CONTRACT_FILES = [
     "Quillon_Wireless_Acme_Agreement.pdf",
     "Vertex_Mobile_Acme_Agreement.pdf",
 ]
-APP = str(Path(__file__).resolve().parent.parent / "chatbot" / "app.py")
+APP = str(Path(__file__).resolve().parents[2] / "fin_leakage_find_agent" / "app" / "streamlit_app.py")
 
 
 def loaded_store():

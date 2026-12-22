@@ -2,13 +2,13 @@
 
 import unittest
 
-from fin_leakage_find_agent import items, matching
-from fin_leakage_find_agent.compare import evaluate_line
-from fin_leakage_find_agent.matching import Matcher, MatchingError, make_llm_judge
-from fin_leakage_find_agent.models import MatchMethod, ReasonCode, Status
+from fin_leakage_find_agent.invoice import items, matching
+from fin_leakage_find_agent.invoice.compare import evaluate_line
+from fin_leakage_find_agent.invoice.matching import Matcher, MatchingError, make_llm_judge
+from fin_leakage_find_agent.invoice.models import MatchMethod, ReasonCode, Status
 from tests.fakes import FakeIndex
 
-from .invoice_helpers import FakeJudgeLLM, contract, invoice, item, line
+from .helpers import FakeJudgeLLM, contract, invoice, item, line
 
 CHARGER = item(item_id="CHG-65W", sku="CHG-65W", description="Laptop Charger 65W")
 MOUSE = item()

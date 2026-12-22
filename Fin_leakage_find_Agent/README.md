@@ -47,20 +47,43 @@ Besides the two keys, these settings can be changed in `.env` without touching t
 
 ```
 Fin_leakage_find_Agent/
-├── fin_leakage_find_agent/ The library, shared by the command line and the chatbot
-│   ├── config.py           Settings read from .env, with defaults and checks
-│   ├── store.py            Pinecone storage: load and chunk files, upsert, search, list, delete
-│   ├── contract_chunker.py One chunk per numbered top-level section for contract PDFs
-│   └── rag.py              Retrieve, then generate an answer with OpenAI, citing the passages
-├── chatbot/app.py          Streamlit chatbot
-├── cli.py                  Command line: ingest, ask, verify, list, delete
-├── tests/                  Unit tests, with an in-memory fake Pinecone index (tests/fakes.py)
-├── images/                 Screenshots used in this README
-├── pyproject.toml          Package definition and dependencies
-└── requirements.txt        "-e .": installs the package in editable mode
+├── fin_leakage_find_agent/     The package
+│   ├── config.py               Settings read from .env, with defaults and checks
+│   ├── store.py                Pinecone storage: load and chunk files, upsert, search, list, delete
+│   ├── cli.py                  The command line (all commands)
+│   ├── invoice/                Invoice price checking
+│   │   ├── extract.py          Read an invoice or contract PDF (OpenAI)
+│   │   ├── models.py           Contract, Invoice, line and report models
+│   │   ├── items.py            Contract items in Pinecone, for matching
+│   │   ├── matching.py         Invoice line -> contract item (SKU, fuzzy, Pinecone + LLM judge)
+│   │   ├── units.py, pricing.py  Unit conversion; the contract price on a date for a quantity
+│   │   ├── compare.py          One line's status: Match, Mismatch, No contract match, Needs review
+│   │   ├── explain.py          Plain-English explanations
+│   │   ├── report.py           Totals, flags, text and JSON output
+│   │   └── money.py            Rounding and formatting
+│   ├── rag/                    Contract Q&A
+│   │   ├── contract_chunker.py One chunk per numbered top-level section for contract PDFs
+│   │   └── rag.py              Retrieve, then generate an answer with OpenAI, citing the passages
+│   └── app/streamlit_app.py    Streamlit chatbot
+├── cli.py                      Runs the command line: python cli.py --help
+├── tests/
+│   ├── invoice/                Invoice checking tests (helpers.py builds contracts, lines, matches)
+│   ├── rag/                    Storage, chunking, RAG, chatbot and CLI tests
+│   ├── test_config.py
+│   └── fakes.py                In-memory fake Pinecone index
+├── data/
+│   ├── examples/acme/          The 10-line example invoice and contract from the design doc
+│   ├── contracts/              Carrier price lists (Harborline, Nimbus, Quillon, Vertex)
+│   └── invoices/               18 sample invoices with expected results (see its README)
+├── scripts/make_sample_pdfs.py Builds the sample PDFs from their JSON
+├── docs/
+│   ├── design.md               Design and implementation
+│   └── images/                 Screenshots used in this README
+├── pyproject.toml              Package definition, dependencies and the fin-leakage command
+└── requirements.txt            "-e .": installs the package in editable mode
 ```
 
-`pip install -r requirements.txt` installs `fin_leakage_find_agent` in editable mode, so code changes take effect without reinstalling. Run every command from this folder: `cli.py`, the chatbot (started with `python -m streamlit`) and the tests then find the package directly, even if the editable install isn't active.
+`pip install -r requirements.txt` installs `fin_leakage_find_agent` in editable mode, with a `fin-leakage` command that does the same as `python cli.py`. Run every command from this folder: `cli.py`, the chatbot (started with `python -m streamlit`) and the tests then find the package directly, even if the editable install isn't active. That matters when this folder is in iCloud Drive (as under `~/Documents`): iCloud hides `.venv`, Python then skips the editable install, and the `fin-leakage` command can't find the package. `python cli.py` works either way.
 
 ## Example runs
 
@@ -163,7 +186,7 @@ The filter limits the search to chunks whose `carrier` is `Vertex`, so all four 
 ## Chatbot
 
 ```bash
-python -m streamlit run chatbot/app.py     # opens http://localhost:8502
+python -m streamlit run fin_leakage_find_agent/app/streamlit_app.py     # opens http://localhost:8502
 ```
 
 - **Sidebar:** upload files and click "Add to knowledge base", or load the sample docs from `../vector-database/docs`. See which files are stored and delete them. Pick the model (`gpt-6.2-sol` or the stronger `gpt-6.2-astra`) and how many chunks to retrieve. Optionally pick a carrier to search only that contract (default: All documents).
@@ -175,23 +198,23 @@ Screenshots of the chatbot running against the four contracts, with the default 
 
 **1. On start.** The sidebar lists the four contracts in Pinecone (10 section chunks each) and the settings: model, chunks to retrieve, and the optional Carrier filter, set to "All documents".
 
-![Chatbot on start, with the four contracts and settings in the sidebar](images/01-start.png)
+![Chatbot on start, with the four contracts and settings in the sidebar](docs/images/01-start.png)
 
 **2. Asking a question.** "when is the due date for payment" is answered from all four contracts, with numbered citations.
 
-![Answer: payment is due within 30 days of the invoice date under all four agreements](images/02-payment-answer.png)
+![Answer: payment is due within 30 days of the invoice date under all four agreements](docs/images/02-payment-answer.png)
 
 **3. Checking the sources.** Expanding "Sources" shows each retrieved chunk: carrier, agreement number, section, pages, similarity score and the section text. All four are Section 5, Billing and Payment.
 
-![Sources panel with the Billing and Payment section of each contract](images/03-sources.png)
+![Sources panel with the Billing and Payment section of each contract](docs/images/03-sources.png)
 
 **4. Searching one contract.** With Carrier set to Vertex, a note above the chat confirms the filter, and "provide me details of dispute resolution" is answered only from the Vertex contract: Washington law, King County courts, optional mediation.
 
-![Carrier filter set to Vertex, with the dispute resolution answer from the Vertex contract](images/04-carrier-filter.png)
+![Carrier filter set to Vertex, with the dispute resolution answer from the Vertex contract](docs/images/04-carrier-filter.png)
 
 **5. A follow-up question.** After the Vertex answer, Carrier is set back to "All documents" and the follow-up "How does Nimbus handle dispute resolution compared to that?" is asked. The chatbot sends the last 3 exchanges along, noting that the earlier question searched only Vertex and which sources that answer cited. The answer contrasts Nimbus's binding arbitration in Dallas, Texas with the Vertex court process. Because only the current question is used for retrieval, this turn's passages are all Nimbus, and the model says so instead of re-checking the Vertex terms.
 
-![Follow-up comparing Nimbus's arbitration with the earlier Vertex answer](images/05-follow-up.png)
+![Follow-up comparing Nimbus's arbitration with the earlier Vertex answer](docs/images/05-follow-up.png)
 
 ## Command line
 
@@ -214,7 +237,7 @@ python cli.py delete notes.md            # remove a file
 
 | Setting | Value |
 |---|---|
-| Chunking (contracts) | PDFs with numbered sections (`1. Term and Renewal`, ...): one chunk per top-level section, see `fin_leakage_find_agent/contract_chunker.py` |
+| Chunking (contracts) | PDFs with numbered sections (`1. Term and Renewal`, ...): one chunk per top-level section, see `fin_leakage_find_agent/rag/contract_chunker.py` |
 | Chunking (other files) | `RecursiveCharacterTextSplitter`, 500 chars, 50 overlap (`CHUNK_SIZE`, `CHUNK_OVERLAP`), separators `["\n", ". ", " ", ""]` |
 | Index | Pinecone document index; field `chunk_text` with built-in embedding + full-text search |
 | Contract record | `_id` = `<carrier>-s<NN>` (e.g. `nimbus-s06`); `chunk_text` (context line + section), `carrier`, `agreement_no`, `effective_date` (ISO), `file`, `section_number`, `section_title`, `page_start`, `page_end`, `text` |

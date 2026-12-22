@@ -2,10 +2,11 @@
 
 import unittest
 
-from fin_leakage_find_agent import items, store
+from fin_leakage_find_agent.invoice import items
+from fin_leakage_find_agent import store
 from tests.fakes import FakeIndex
 
-from .invoice_helpers import contract, item
+from .helpers import contract, item
 
 MOUSE = item()
 CHARGER = item(item_id="CHG-65W", sku="CHG-65W", description="Laptop Charger 65W")

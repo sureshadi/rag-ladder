@@ -12,9 +12,9 @@ import json
 import unittest
 from decimal import Decimal
 
-from fin_leakage_find_agent import extract, report
+from fin_leakage_find_agent.invoice import extract, report
 
-from .invoice_helpers import DATA
+from .helpers import DATA
 
 INVOICES = DATA / "invoices"
 EXPECTED = json.loads((INVOICES / "expected.json").read_text())

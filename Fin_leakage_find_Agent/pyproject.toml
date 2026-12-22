@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fin-leakage-find-agent"
 version = "0.1.0"
-description = "Fin_leakage_find_Agent: RAG over documents stored in Pinecone, with a command line and a Streamlit chatbot"
+description = "Fin_leakage_find_Agent: check vendor invoice prices against contracts, and ask questions about contracts stored in Pinecone"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -17,6 +17,9 @@ dependencies = [
     "python-dotenv>=1.0",
 ]
 
-[tool.setuptools]
-# Only the library is packaged; cli.py, chatbot/ and tests/ use it from this folder.
-packages = ["fin_leakage_find_agent"]
+[project.scripts]
+fin-leakage = "fin_leakage_find_agent.cli:main"
+
+[tool.setuptools.packages.find]
+# The package with its subpackages; cli.py, tests/, scripts/ and data/ use it from this folder.
+include = ["fin_leakage_find_agent*"]

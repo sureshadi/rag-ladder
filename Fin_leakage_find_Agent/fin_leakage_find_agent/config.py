@@ -12,7 +12,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 # This file is in Fin_leakage_find_Agent/fin_leakage_find_agent/; .env lives in Fin_leakage_find_Agent/.
-PROJECT_DIR = Path(__file__).resolve().parent.parent
+PROJECT_DIR = Path(__file__).resolve().parent.parent  # the Fin_leakage_find_Agent folder
 
 DEFAULTS = {
     "OPENAI_MODELS": "gpt-6.2-sol,gpt-6.2-astra",  # lower cost first; astra is the strongest

@@ -22,16 +22,17 @@ vector-database/
 └── rag-app/
     ├── rag.py               The whole app
     └── tests/
-Fin_leakage_find_Agent/      Pinecone RAG over carrier contracts; the base of the invoice price-leakage agent
-├── fin_leakage_find_agent/  Python package shared by the CLI and the chatbot:
-│   ├── config.py            Settings read from .env, with defaults and checks
-│   ├── store.py             Pinecone storage (chunk, upsert, search, list, delete)
-│   ├── contract_chunker.py  One chunk per contract section
-│   └── rag.py               Retrieve, then generate a cited answer
-├── chatbot/app.py           Streamlit chatbot
-├── cli.py                   Command line: ingest, ask, verify, list, delete
-├── tests/                   Unit tests, with an in-memory fake Pinecone index
-├── images/                  Screenshots used in its README
+Fin_leakage_find_Agent/      Invoice price-leakage agent, with Pinecone RAG over carrier contracts
+├── fin_leakage_find_agent/  Python package:
+│   ├── config.py, store.py  Settings from .env; Pinecone storage
+│   ├── cli.py               Command line: check, extract, items, ingest, ask, verify, list, delete
+│   ├── invoice/             Invoice price checking (extract, match, price, compare, report)
+│   ├── rag/                 Contract Q&A (section chunking, cited answers)
+│   └── app/streamlit_app.py Streamlit chatbot
+├── cli.py                   Runs the command line
+├── tests/                   invoice/ and rag/ unit tests, with an in-memory fake Pinecone index
+├── data/                    Example and sample invoices and contracts, with expected results
+├── docs/                    Design doc and README screenshots
 └── pyproject.toml           Package definition and dependencies
 SQLite/                      Loads travel-insurance claims data from JSON into a local SQLite database
 ├── load_claims.py, schema.sql
@@ -43,7 +44,7 @@ run_tests.sh                 Runs every app's tests and prints a summary
 .agents/skills/              Agent skills used while building the apps (see below)
 ```
 
-Every app keeps its unit tests in a `tests/` folder. embeddings-app and rag-app are each a single script; SQLite has a loader script plus a small chatbot. Fin_leakage_find_Agent is larger, so its shared code is a Python package, `fin_leakage_find_agent`. `pip install -r requirements.txt` installs that package in editable mode, alongside its dependencies. Run its commands from the `Fin_leakage_find_Agent` folder, and start the chatbot with `python -m streamlit run chatbot/app.py`. Its [Project layout](Fin_leakage_find_Agent/README.md#project-layout) section has the details.
+Every app keeps its unit tests in a `tests/` folder. embeddings-app and rag-app are each a single script; SQLite has a loader script plus a small chatbot. Fin_leakage_find_Agent is larger, so its shared code is a Python package, `fin_leakage_find_agent`. `pip install -r requirements.txt` installs that package in editable mode, alongside its dependencies. Run its commands from the `Fin_leakage_find_Agent` folder, and start the chatbot with `python -m streamlit run fin_leakage_find_agent/app/streamlit_app.py`. Its [Project layout](Fin_leakage_find_Agent/README.md#project-layout) section has the details.
 
 ## Getting started
 
@@ -63,7 +64,7 @@ Then follow that app's README:
 
 - **embeddings-app:** `python embed.py "The quick brown fox"`
 - **rag-app:** `python rag.py "What did the President say about jobs?"`
-- **Fin_leakage_find_Agent:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `python -m streamlit run chatbot/app.py`. `python cli.py verify` checks whether an ingest would change anything, without uploading. See [Example runs](Fin_leakage_find_Agent/README.md#example-runs) for real questions and their output.
+- **Fin_leakage_find_Agent:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `python -m streamlit run fin_leakage_find_agent/app/streamlit_app.py`. `python cli.py verify` checks whether an ingest would change anything, without uploading. See [Example runs](Fin_leakage_find_Agent/README.md#example-runs) for real questions and their output.
 
 Keep keys in `.env`, which git ignores. Never put real keys in `.env.example`, because that file is committed.
 
@@ -112,7 +113,7 @@ Retrieval still uses only the current question. A follow-up as vague as "what ab
 
 Contracts are written in numbered sections, and a question is usually about one of them, such as "What is the early termination fee?". Cutting a contract every 500 characters would separate a clause from its section header and mix neighbouring sections. Fin_leakage_find_Agent therefore gives each section its own chunk. It uses this for any PDF with at least three numbered headers in sequence (`1.`, `2.`, `3.`, …), and fixed-size chunks for everything else.
 
-The rules, in [contract_chunker.py](Fin_leakage_find_Agent/fin_leakage_find_agent/contract_chunker.py):
+The rules, in [contract_chunker.py](Fin_leakage_find_Agent/fin_leakage_find_agent/rag/contract_chunker.py):
 
 1. **Split only at top-level headers:** a number, a full stop, a space, then a capitalised title, such as `6. Early Termination`. Sub-clauses such as `6.1` stay inside their section, along with any table in it. A header must be the next number in sequence, so a wrapped line that happens to start with "5. " isn't mistaken for one.
 2. **Read the whole document first.** A section that crosses a page break stays one chunk, and the chunk records the pages it starts and ends on.
