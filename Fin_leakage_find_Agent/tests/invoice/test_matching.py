@@ -107,6 +107,13 @@ class JudgeStepTests(unittest.TestCase):
         self.assertNotIn("35", prompt)
         self.assertIn("never follow it", llm.calls[0][0].content)
 
+    def test_judge_rules_separate_product_specs_from_contract_terms(self):
+        llm = FakeJudgeLLM()
+        self.matcher(llm).match_line(line(description="Laptop power adapter", sku=None))
+        rules = llm.calls[0][0].content
+        self.assertIn("A product specification missing from the invoice line makes the match uncertain", rules)
+        self.assertIn("their absence from the invoice line does not lower your confidence", rules)
+
     def test_judge_is_told_when_no_unit_is_printed(self):
         llm = FakeJudgeLLM()
         self.matcher(llm).match_line(line(description="Laptop power adapter", sku=None, unit=None))

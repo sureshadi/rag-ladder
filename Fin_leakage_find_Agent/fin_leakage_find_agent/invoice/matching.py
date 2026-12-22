@@ -76,8 +76,11 @@ You match one line of a vendor invoice to one item of the vendor's contract.
 
 Pick the candidate that is the same product or service as the invoice line, or none.
 - The same product means the key specifications agree: size, capacity, wattage, model, length.
-- A specification missing from the invoice line makes the match uncertain: give a confidence below 0.85.
+- A product specification missing from the invoice line makes the match uncertain: give a confidence below 0.85.
 - A specification that differs means a different product: answer null.
+- Contract items may also state billing terms and conditions that invoices do not repeat: how often it
+  is billed (monthly), how long it runs (36 months), what it covers or excludes, who qualifies. These
+  are not product specifications: their absence from the invoice line does not lower your confidence.
 - Units may differ (each vs box, lb vs kg); that alone is not a reason to reject.
 - Confidence 0.9 or more only when you are sure it is the same product.
 
