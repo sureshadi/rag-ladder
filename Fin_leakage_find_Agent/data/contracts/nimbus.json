@@ -18,6 +18,14 @@
       "description": "International calls",
       "unit_price": "0.25",
       "unit": "minute"
+    },
+    {
+      "item_id": "NW-DEVICE-CREDIT",
+      "sku": null,
+      "description": "Device credit, $300 per line applied as 24 equal monthly bill credits",
+      "unit_price": "12.50",
+      "unit": "line",
+      "credit": true
     }
   ]
 }

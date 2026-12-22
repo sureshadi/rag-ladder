@@ -1,0 +1,35 @@
+{
+  "invoice_number": "NW-INV-2027-03-88214",
+  "vendor": "Nimbus Wireless, Inc.",
+  "invoice_date": "2027-04-01",
+  "currency": "USD",
+  "lines": [
+    {
+      "line_id": "L1",
+      "description": "Nimbus Business Unlimited Plus, monthly service",
+      "quantity": "150",
+      "unit": "line",
+      "unit_price": "45.00",
+      "line_total": "6750.00"
+    },
+    {
+      "line_id": "L2",
+      "description": "Device credit, month 3 of 24 ($300 per line over 24 months)",
+      "quantity": "150",
+      "unit": "line",
+      "unit_price": "-12.50",
+      "line_total": "-1875.00"
+    },
+    {
+      "line_id": "L3",
+      "description": "International calls, minutes",
+      "quantity": "120",
+      "unit": "minute",
+      "unit_price": "0.25",
+      "line_total": "30.00"
+    }
+  ],
+  "tax": "573.75",
+  "other_charges": "0.00",
+  "total": "5478.75"
+}

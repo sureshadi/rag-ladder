@@ -1,8 +1,11 @@
-"""The 15 sample invoices in data/invoices against hand-computed expected results.
+"""The 17 sample invoices in data/invoices against hand-computed expected results.
 
 data/invoices/expected.json was written by hand, line by line, independently of the engine.
 Matches come from each invoice's hand-written <name>.matches.json, so the run is offline and
 repeatable; it checks the pricing rules, not the LLM matcher.
+
+Two invoices ("pdf": "supplied") came with their own PDF, made elsewhere; their JSON was typed in
+from that PDF, and scripts/make_sample_pdfs.py leaves the PDF alone.
 """
 
 import json
@@ -17,6 +20,12 @@ INVOICES = DATA / "invoices"
 EXPECTED = json.loads((INVOICES / "expected.json").read_text())
 
 
+def dollars(amount: str) -> str:
+    """'-1875.00' -> '-$1,875.00', as the supplied PDFs print it."""
+    value = Decimal(amount)
+    return f"{'-' if value < 0 else ''}${abs(value):,}"
+
+
 def run(name: str):
     spec = EXPECTED[name]
     return report.check_files(INVOICES / f"{name}.json", DATA / spec["contract"], INVOICES / f"{name}.matches.json")
@@ -26,7 +35,7 @@ class SampleInvoiceSetTests(unittest.TestCase):
     def test_every_invoice_has_its_files(self):
         names = sorted(p.stem for p in INVOICES.glob("*.json") if not p.stem.endswith(".matches") and p.stem != "expected")
         self.assertEqual(names, sorted(EXPECTED))
-        self.assertEqual(len(names), 15)
+        self.assertEqual(len(names), 17)
         for name in names:
             with self.subTest(name=name):
                 self.assertTrue((INVOICES / f"{name}.matches.json").is_file())
@@ -55,11 +64,16 @@ class SampleInvoiceSetTests(unittest.TestCase):
                     self.assertEqual(got.difference_total, expected_diff)
 
     def test_pdfs_carry_the_invoice(self):
-        for name in EXPECTED:
+        for name, spec in EXPECTED.items():
             with self.subTest(name=name):
                 invoice = json.loads((INVOICES / f"{name}.json").read_text())
                 pdf = INVOICES / f"{name}.pdf"
                 text = extract.pdf_text(pdf.name, pdf.read_bytes())
+                if spec.get("pdf") == "supplied":  # another layout: check the figures the JSON was typed from
+                    amounts = [invoice["total"], invoice["tax"]] + [row["line_total"] for row in invoice["lines"]]
+                    for value in [invoice["invoice_number"], invoice["vendor"].upper()] + [dollars(a) for a in amounts]:
+                        self.assertIn(value, text)
+                    continue
                 self.assertIn(f"Invoice number: {invoice['invoice_number']}", text)
                 self.assertEqual(text.count(" | "), 6 * (len(invoice["lines"]) + 1))  # header + one row per line
 

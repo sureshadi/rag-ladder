@@ -62,6 +62,9 @@ class PackSize(Strict):
 
 
 class ContractItem(Strict):
+    """A priced item. With credit=True it is a bill credit: unit_price is the credit per unit
+    (stored positive) and the invoice shows it as a negative unit price."""
+
     item_id: str
     sku: str | None = None
     description: str
@@ -71,6 +74,7 @@ class ContractItem(Strict):
     special_rates: list[SpecialRate] = []
     discount_pct: Decimal = Field(default=Decimal(0), ge=0, le=100)
     pack_sizes: list[PackSize] = []
+    credit: bool = False
 
     _norm = field_validator("unit")(_unit)
 
@@ -249,7 +253,8 @@ class LineResult(Strict):
     computed_total: Decimal  # quantity x unit price
     line_amount: Decimal  # the printed total if there is one, else the computed one
     contract_unit: str | None = None
-    contract_unit_price: Decimal | None = None
+    contract_unit_price: Decimal | None = None  # negative for a credit item
+    contract_credit: bool = False  # the matched item is a bill credit
     price_basis: PriceBasis | None = None
     invoice_price_in_contract_unit: Decimal | None = None
     quantity_in_contract_units: Decimal | None = None

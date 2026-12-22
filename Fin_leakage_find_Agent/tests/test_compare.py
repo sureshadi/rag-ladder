@@ -175,6 +175,62 @@ class ReviewGuardrailTests(unittest.TestCase):
         self.assertIn("cannot be converted", r.explanation)
 
 
+DEVICE_CREDIT = dict(item_id="CREDIT", sku=None, description="Device credit, $300 per line over 24 months",
+                     unit_price="12.50", unit="line", credit=True)
+
+
+def credit_check(unit_price: str, quantity: str = "150", **item_overrides):
+    the_item = item(**{**DEVICE_CREDIT, **item_overrides})
+    return check(line(description="Device credit", quantity=quantity, unit="line", unit_price=unit_price),
+                 contract(the_item), match("CREDIT"))
+
+
+class CreditTests(unittest.TestCase):
+    def test_credit_as_agreed_is_a_match(self):
+        r = credit_check("-12.50")
+        self.assertEqual((r.status, r.reasons), (Status.MATCH, [R.PRICE_MATCH]))
+        self.assertEqual(r.contract_unit_price, Decimal("-12.50"))
+        self.assertTrue(r.contract_credit)
+        self.assertEqual(r.explanation,
+                         "The invoiced credit of $12.50 per line matches the contract credit of $12.50 per line.")
+
+    def test_short_credit_is_overbilled(self):
+        r = credit_check("-10.00")
+        self.assertEqual((r.status, r.reasons), (Status.MISMATCH, [R.PRICE_ABOVE_CONTRACT]))
+        self.assertEqual(r.difference_total, Decimal("375.00"))
+        self.assertEqual(r.difference_pct, Decimal("20.00"))
+        self.assertEqual(r.explanation, "The invoice credits $10.00 per line, $2.50 (20.00%) less than the contract "
+                                        "credit of $12.50 per line. Across 150 lines that is $375.00 overbilled.")
+
+    def test_larger_credit_is_underbilled(self):
+        r = credit_check("-15.00")
+        self.assertEqual((r.status, r.reasons), (Status.MISMATCH, [R.PRICE_BELOW_CONTRACT]))
+        self.assertEqual(r.difference_total, Decimal("-375.00"))
+        self.assertIn("$2.50 (20.00%) more than the contract credit", r.explanation)
+        self.assertIn("$375.00 underbilled", r.explanation)
+
+    def test_missing_credit_counts_in_full(self):
+        r = credit_check("0")
+        self.assertEqual(r.status, Status.MISMATCH)
+        self.assertEqual(r.difference_total, Decimal("1875.00"))
+
+    def test_credit_billed_as_a_charge_goes_to_review(self):
+        r = credit_check("12.50")
+        self.assertEqual(r.status, Status.NEEDS_REVIEW)
+        self.assertIn(R.INVALID_PRICE, r.reasons)
+        self.assertIn("is a charge, but the contract item is a credit", r.explanation)
+
+    def test_percentage_tolerance_uses_the_credit_size(self):
+        r = check(line(quantity="150", unit="line", unit_price="-12.40"), contract(item(**DEVICE_CREDIT)),
+                  match("CREDIT"), policy=ComparisonPolicy(pct_tolerance=Decimal("1")))
+        self.assertEqual((r.status, r.reasons), (Status.MATCH, [R.PRICE_WITHIN_TOLERANCE]))
+
+    def test_negative_price_on_an_ordinary_item_still_goes_to_review(self):
+        r = check(line(unit_price="-15.00"))
+        self.assertEqual(r.status, Status.NEEDS_REVIEW)
+        self.assertIn("not matched to a contract credit", r.explanation)
+
+
 class NoContractMatchTests(unittest.TestCase):
     def test_item_not_in_contract(self):
         r = check(line(description="LED desk lamp"), the_match=match(None))

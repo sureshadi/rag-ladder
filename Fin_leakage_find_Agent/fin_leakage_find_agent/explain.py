@@ -26,15 +26,28 @@ def _join(parts: list[str]) -> str:
 
 
 def _invoice_price(r: LineResult) -> str:
-    """'$17.00 each', or '$1.00 each ($10.00 per box)' when the units differ."""
-    text = fmt_price(r.invoice_unit_price, r.invoice_unit)
+    """'$17.00 each', or '$1.00 each ($10.00 per box)' when the units differ. Credits are shown
+    as the amount credited, without the minus sign."""
+    sign = -1 if r.contract_credit else 1
+    text = fmt_price(sign * r.invoice_unit_price, r.invoice_unit)
     if r.contract_unit and r.invoice_unit != r.contract_unit and r.invoice_price_in_contract_unit is not None:
-        text += f" ({fmt_price(r.invoice_price_in_contract_unit, r.contract_unit)})"
+        text += f" ({fmt_price(sign * r.invoice_price_in_contract_unit, r.contract_unit)})"
     return text
 
 
 def _contract_price(r: LineResult) -> str:
-    return fmt_price(r.contract_unit_price, r.contract_unit) + _BASIS.get(r.price_basis, "")
+    sign = -1 if r.contract_credit else 1
+    return fmt_price(sign * r.contract_unit_price, r.contract_unit) + _BASIS.get(r.price_basis, "")
+
+
+def _credit_mismatch(r: LineResult) -> str:
+    """A credit that differs from the contract: too small is overbilled, too large underbilled."""
+    smaller = r.difference_per_unit > 0
+    pct = f" ({abs(r.difference_pct)}%)" if r.difference_pct is not None else ""
+    return (f"The invoice credits {_invoice_price(r)}, {fmt_amount(abs(r.difference_per_unit))}{pct} "
+            f"{'less' if smaller else 'more'} than the contract credit of {_contract_price(r)}. "
+            f"Across {qty_phrase(r.quantity_in_contract_units, r.contract_unit)} that is "
+            f"{fmt_amount(abs(r.difference_total))} {'overbilled' if smaller else 'underbilled'}.")
 
 
 def _review_reason(code: ReasonCode, r: LineResult, contract: Contract, invoice: Invoice, policy: ComparisonPolicy) -> str:
@@ -60,7 +73,9 @@ def _review_reason(code: ReasonCode, r: LineResult, contract: Contract, invoice:
     if code == ReasonCode.INVALID_QUANTITY:
         return f"the quantity ({fmt_qty(r.quantity)}) is not a positive number"
     if code == ReasonCode.INVALID_PRICE:
-        return f"the unit price ({fmt_amount(r.invoice_unit_price)}) is negative"
+        if r.contract_credit:
+            return f"the unit price ({fmt_amount(r.invoice_unit_price)}) is a charge, but the contract item is a credit"
+        return f"the unit price ({fmt_amount(r.invoice_unit_price)}) is negative and the line is not matched to a contract credit"
     raise ValueError(f"no review text for {code}")
 
 
@@ -68,8 +83,13 @@ def _would(r: LineResult) -> str | None:
     """What the price shows on the data as read, for a line held for review."""
     if r.contract_unit_price is None:
         return None
+    noun = "credit" if r.contract_credit else "price"
     if r.price_check == Status.MATCH:
-        return f"the invoiced {_invoice_price(r)} would match the contract price of {_contract_price(r)}"
+        return f"the invoiced {_invoice_price(r)} would match the contract {noun} of {_contract_price(r)}"
+    if r.contract_credit:
+        direction = "less than" if r.difference_per_unit > 0 else "more than"
+        return (f"the invoiced credit of {_invoice_price(r)} would be {fmt_amount(abs(r.difference_per_unit))} "
+                f"{direction} the contract credit of {_contract_price(r)}")
     direction = "above" if r.difference_per_unit > 0 else "below"
     return (f"the invoiced {_invoice_price(r)} would be {fmt_amount(abs(r.difference_per_unit))} {direction} "
             f"the contract price of {_contract_price(r)}")
@@ -85,16 +105,19 @@ def explain_line(r: LineResult, contract: Contract, invoice: Invoice, policy: Co
     if r.status == Status.NO_CONTRACT_MATCH:
         return "No contract item matches this line, so there is no agreed price to check it against."
 
+    noun = "credit" if r.contract_credit else "price"
     if ReasonCode.PRICE_MATCH in r.reasons:
-        return f"The invoiced price of {_invoice_price(r)} matches the contract price of {_contract_price(r)}."
+        return f"The invoiced {noun} of {_invoice_price(r)} matches the contract {noun} of {_contract_price(r)}."
 
     unit = r.contract_unit
     if r.status == Status.MATCH:  # within tolerance
-        tolerance = max(policy.abs_tolerance, r.contract_unit_price * policy.pct_tolerance / 100)
-        return (f"The invoiced price of {_invoice_price(r)} is within tolerance of the contract price of "
+        tolerance = max(policy.abs_tolerance, abs(r.contract_unit_price) * policy.pct_tolerance / 100)
+        return (f"The invoiced {noun} of {_invoice_price(r)} is within tolerance of the contract {noun} of "
                 f"{_contract_price(r)}: it differs by {fmt_signed(price(r.difference_per_unit))} per {unit} "
                 f"({fmt_signed(r.difference_total)} in total), inside the {fmt_amount(tolerance)} per {unit} tolerance.")
 
+    if r.contract_credit:
+        return _credit_mismatch(r)
     more = r.difference_per_unit > 0
     pct = f" ({abs(r.difference_pct)}%)" if r.difference_pct is not None else ""
     return (f"The invoice charges {_invoice_price(r)}, {fmt_amount(abs(r.difference_per_unit))}{pct} "

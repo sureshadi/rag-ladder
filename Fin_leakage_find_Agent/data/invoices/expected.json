@@ -700,5 +700,109 @@
         "difference_total": null
       }
     }
+  },
+  "Nimbus_Invoice_2027-03_compliant": {
+    "about": "Supplied PDF (another generator). March, month 3: the $45 line rate, the $12.50 monthly device credit ($300 over 24 months), calls at $0.25 and tax on service only. Expect no alerts.",
+    "contract": "contracts/nimbus.json",
+    "pdf": "supplied",
+    "status_counts": {
+      "Match": 3,
+      "Mismatch": 0,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "0.00",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      }
+    }
+  },
+  "Nimbus_Invoice_2027-09_noncompliant": {
+    "about": "Supplied PDF (another generator). September, month 9: a 5% rate rise inside the 12-month price freeze and calls at $0.40 are caught as overbilled. Four charges with no contract price go to a person: a termination fee for 3 lines (free under the 10%-a-year reduction allowance; $128, not $200, even if it applied), a hotspot overage (the contract slows hotspot past 30 GB, it does not charge), a network maintenance fee and a late fee on an August invoice that is not yet overdue. The device credit is correct. Total is current charges; the $2,000 past-due balance is not a charge on this bill. Tax on the raised rate ($28.69 extra) is not checked.",
+    "contract": "contracts/nimbus.json",
+    "pdf": "supplied",
+    "status_counts": {
+      "Match": 1,
+      "Mismatch": 2,
+      "No contract match": 4,
+      "Needs review": 0
+    },
+    "overbilled": "355.50",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "337.50"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "No contract match",
+        "reasons": [
+          "NO_CONTRACT_ITEM"
+        ],
+        "difference_total": null
+      },
+      "L4": {
+        "status": "No contract match",
+        "reasons": [
+          "NO_CONTRACT_ITEM"
+        ],
+        "difference_total": null
+      },
+      "L5": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "18.00"
+      },
+      "L6": {
+        "status": "No contract match",
+        "reasons": [
+          "NO_CONTRACT_ITEM"
+        ],
+        "difference_total": null
+      },
+      "L7": {
+        "status": "No contract match",
+        "reasons": [
+          "NO_CONTRACT_ITEM"
+        ],
+        "difference_total": null
+      }
+    }
   }
 }

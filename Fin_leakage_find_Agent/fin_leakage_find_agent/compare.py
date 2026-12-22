@@ -6,6 +6,11 @@ evaluate_line follows the design's four rules:
 3. Compare within a tolerance: the larger of abs_tolerance and pct_tolerance % of the contract price.
 4. Assign a status. Any review reason wins over Match or Mismatch; the price comparison is still
    recorded, so the explanation can say what the price would show on the data as read.
+
+A credit item (ContractItem.credit) is compared as a negative price: the contract credit of
+$12.50 becomes -$12.50, so an invoice credit of only $10.00 (-$10.00) is $2.50 above the contract
+and counts as overbilled, like any other price above the contract. A negative unit price is
+valid only on a credit item, and a positive one is invalid there.
 """
 
 from __future__ import annotations
@@ -57,8 +62,8 @@ class PriceComparison:
 def compare_price(invoice_price: Decimal, contract_price: Decimal, policy: ComparisonPolicy = DEFAULT_POLICY) -> PriceComparison:
     """Match when |invoice - contract| is within the tolerance, else Mismatch above or below."""
     difference = invoice_price - contract_price
-    tolerance = max(policy.abs_tolerance, contract_price * policy.pct_tolerance / 100)
-    pct = None if contract_price == 0 else money.money(difference / contract_price * 100)
+    tolerance = max(policy.abs_tolerance, abs(contract_price) * policy.pct_tolerance / 100)
+    pct = None if contract_price == 0 else money.money(difference / abs(contract_price) * 100)
     if difference == 0:
         return PriceComparison(Status.MATCH, ReasonCode.PRICE_MATCH, difference, pct, tolerance)
     if abs(difference) <= tolerance:
@@ -89,9 +94,11 @@ def evaluate_line(
     evidence: list[str] = []
 
     computed_total = money.money(line.quantity * line.unit_price)
+    named = contract.item(match.item_id) if match.item_id is not None and match.contract_id == contract.contract_id else None
+    credit = named is not None and named.credit
     if line.quantity <= 0:
         reasons.append(ReasonCode.INVALID_QUANTITY)
-    if line.unit_price < 0:
+    if (line.unit_price > 0) if credit else (line.unit_price < 0):
         reasons.append(ReasonCode.INVALID_PRICE)
     if line.line_total is not None and abs(computed_total - line.line_total) > policy.total_tolerance:
         reasons.append(ReasonCode.LINE_TOTAL_MISMATCH)
@@ -104,8 +111,7 @@ def evaluate_line(
     if match.item_id is not None:
         if match.confidence < policy.min_confidence:
             reasons.append(ReasonCode.LOW_CONFIDENCE_MATCH)
-        if match.contract_id == contract.contract_id:
-            item = contract.item(match.item_id)
+        item = named
         if item is None:  # the matcher named an item this contract does not have
             reasons.append(ReasonCode.UNKNOWN_CONTRACT_ITEM)
         if not contract.is_active(invoice.invoice_date):
@@ -115,7 +121,7 @@ def evaluate_line(
     comparison = None
     if item is not None:
         evidence.append(f"Contract {contract.contract_id}, valid {contract.start_date} to {contract.end_date}")
-        fields.update(contract_item=item.description, contract_unit=item.unit)
+        fields.update(contract_item=item.description, contract_unit=item.unit, contract_credit=item.credit)
         # How many invoice units make one contract unit (1 box = 10 each -> 10).
         factor = conversion_factor(item.unit, line.unit, item.pack_conversions())
         if factor is None:
@@ -133,9 +139,10 @@ def evaluate_line(
             if price.conflict:
                 reasons.append(ReasonCode.CONFLICTING_SPECIAL_RATES)
             else:
-                comparison = compare_price(invoice_price, price.unit_price, policy)
+                contract_price = -price.unit_price if item.credit else price.unit_price
+                comparison = compare_price(invoice_price, contract_price, policy)
                 fields.update(
-                    contract_unit_price=price.unit_price,
+                    contract_unit_price=contract_price,
                     price_check=comparison.status,
                     difference_per_unit=money.price(comparison.difference),
                     difference_pct=comparison.difference_pct,

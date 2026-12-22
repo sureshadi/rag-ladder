@@ -1,0 +1,67 @@
+{
+  "invoice_number": "NW-INV-2027-09-88214",
+  "vendor": "Nimbus Wireless, Inc.",
+  "invoice_date": "2027-10-01",
+  "currency": "USD",
+  "lines": [
+    {
+      "line_id": "L1",
+      "description": "Nimbus Business Unlimited Plus, monthly service (new rate effective September 1)",
+      "quantity": "150",
+      "unit": "line",
+      "unit_price": "47.25",
+      "line_total": "7087.50"
+    },
+    {
+      "line_id": "L2",
+      "description": "Device credit, month 9 of 24 ($300 per line over 24 months)",
+      "quantity": "150",
+      "unit": "line",
+      "unit_price": "-12.50",
+      "line_total": "-1875.00"
+    },
+    {
+      "line_id": "L3",
+      "description": "Early termination fee, lines cancelled September 30 (x4417, x4418, x4452)",
+      "quantity": "3",
+      "unit": "line",
+      "unit_price": "200.00",
+      "line_total": "600.00"
+    },
+    {
+      "line_id": "L4",
+      "description": "Mobile hotspot overage, GB above 30 GB per line",
+      "quantity": "42",
+      "unit": "GB",
+      "unit_price": "10.00",
+      "line_total": "420.00"
+    },
+    {
+      "line_id": "L5",
+      "description": "International calls, minutes",
+      "quantity": "120",
+      "unit": "minute",
+      "unit_price": "0.40",
+      "line_total": "48.00"
+    },
+    {
+      "line_id": "L6",
+      "description": "Business network maintenance fee",
+      "quantity": "150",
+      "unit": "line",
+      "unit_price": "2.99",
+      "line_total": "448.50"
+    },
+    {
+      "line_id": "L7",
+      "description": "Late payment charge, 1.5% of $2,000.00 past due",
+      "quantity": "1",
+      "unit": "each",
+      "unit_price": "30.00",
+      "line_total": "30.00"
+    }
+  ],
+  "tax": "602.44",
+  "other_charges": "0.00",
+  "total": "7361.44"
+}

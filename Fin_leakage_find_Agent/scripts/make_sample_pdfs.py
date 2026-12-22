@@ -170,7 +170,12 @@ def scan_pdf(lines: list[str], path: Path) -> None:
 
 
 def sample_invoices() -> list[Path]:
-    return sorted(p for p in (DATA / "invoices").glob("*.json") if not p.name.endswith(".matches.json") and p.stem != "expected")
+    """The sample invoices whose PDF this script makes. An invoice marked "pdf": "supplied" in
+    expected.json came with its own PDF from elsewhere, which must never be overwritten."""
+    folder = DATA / "invoices"
+    supplied = {name for name, spec in json.loads((folder / "expected.json").read_text()).items() if spec.get("pdf") == "supplied"}
+    return sorted(p for p in folder.glob("*.json")
+                  if not p.name.endswith(".matches.json") and p.stem != "expected" and p.stem not in supplied)
 
 
 def build() -> dict[str, bytes]:
