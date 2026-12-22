@@ -88,7 +88,8 @@ only what the item is. Answer only with one of the candidate item_ids, or null."
 
 def describe_line(line: InvoiceLine) -> str:
     sku = f", SKU {line.sku}" if line.sku else ""
-    return f"Invoice line: {line.description!r}{sku}, sold per {line.unit}"
+    unit = f", sold per {line.unit}" if line.unit else ", unit not printed"
+    return f"Invoice line: {line.description!r}{sku}{unit}"
 
 
 def describe_candidates(candidates: list[ContractItem]) -> str:

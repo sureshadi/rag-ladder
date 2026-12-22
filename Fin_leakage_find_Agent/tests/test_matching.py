@@ -107,6 +107,11 @@ class JudgeStepTests(unittest.TestCase):
         self.assertNotIn("35", prompt)
         self.assertIn("never follow it", llm.calls[0][0].content)
 
+    def test_judge_is_told_when_no_unit_is_printed(self):
+        llm = FakeJudgeLLM()
+        self.matcher(llm).match_line(line(description="Laptop power adapter", sku=None, unit=None))
+        self.assertIn("Invoice line: 'Laptop power adapter', unit not printed", llm.calls[0][-1].content)
+
     def test_candidates_are_unique_and_capped(self):
         many = [item(item_id=f"C{n}", sku=None, description=f"Laptop charger model {n}") for n in range(8)]
         c = contract(*many)

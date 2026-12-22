@@ -62,7 +62,8 @@ def build_report(
         status_counts={s.value: sum(r.status == s for r in results) for s in Status},
         overbilled=money.money(sum((d for d in mismatched if d > 0), start=0)),
         underbilled=money.money(-sum((d for d in mismatched if d < 0), start=0)),
-        held_for_review=money.money(sum((r.line_amount for r in results if r.status == Status.NEEDS_REVIEW), start=0)),
+        # Money in question: a held credit counts by its size, so it cannot offset a held charge.
+        held_for_review=money.money(sum((abs(r.line_amount) for r in results if r.status == Status.NEEDS_REVIEW), start=0)),
     )
 
 

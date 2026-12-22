@@ -123,8 +123,10 @@ def evaluate_line(
         evidence.append(f"Contract {contract.contract_id}, valid {contract.start_date} to {contract.end_date}")
         fields.update(contract_item=item.description, contract_unit=item.unit, contract_credit=item.credit)
         # How many invoice units make one contract unit (1 box = 10 each -> 10).
-        factor = conversion_factor(item.unit, line.unit, item.pack_conversions())
-        if factor is None:
+        factor = None if line.unit is None else conversion_factor(item.unit, line.unit, item.pack_conversions())
+        if line.unit is None:
+            reasons.append(ReasonCode.UNIT_MISSING)
+        elif factor is None:
             reasons.append(ReasonCode.UOM_UNKNOWN)
         else:
             invoice_price = line.unit_price * factor

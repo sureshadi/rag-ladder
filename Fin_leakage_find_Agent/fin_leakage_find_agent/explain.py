@@ -65,6 +65,9 @@ def _review_reason(code: ReasonCode, r: LineResult, contract: Contract, invoice:
         return f"the invoice currency ({invoice.currency}) differs from the contract currency ({contract.currency})"
     if code == ReasonCode.UOM_UNKNOWN:
         return f"the invoice unit ({r.invoice_unit}) cannot be converted to the contract unit ({r.contract_unit})"
+    if code == ReasonCode.UNIT_MISSING:
+        return (f"the invoice does not say what unit the quantity is in, so it cannot be compared with "
+                f"the contract's price per {r.contract_unit}")
     if code == ReasonCode.CONFLICTING_SPECIAL_RATES:
         return "two special rates with different prices apply on the invoice date"
     if code == ReasonCode.LINE_TOTAL_MISMATCH:

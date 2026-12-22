@@ -169,6 +169,19 @@ class ReviewGuardrailTests(unittest.TestCase):
         self.assertIn(R.INVALID_QUANTITY, check(line(quantity="0")).reasons)
         self.assertIn(R.INVALID_PRICE, check(line(unit_price="-1")).reasons)
 
+    def test_missing_unit_goes_to_review(self):
+        r = check(line(unit=None, unit_price="17.00"))
+        self.assertEqual(r.status, Status.NEEDS_REVIEW)
+        self.assertIn(R.UNIT_MISSING, r.reasons)
+        self.assertNotIn(R.UOM_UNKNOWN, r.reasons)
+        self.assertIsNone(r.contract_unit_price)
+        self.assertEqual(r.explanation, "Held for review because the invoice does not say what unit the quantity "
+                                        "is in, so it cannot be compared with the contract's price per each.")
+
+    def test_missing_unit_does_not_matter_without_a_contract_item(self):
+        r = check(line(unit=None), the_match=match(None))
+        self.assertEqual((r.status, r.reasons), (Status.NO_CONTRACT_MATCH, [R.NO_CONTRACT_ITEM]))
+
     def test_several_review_reasons_are_all_explained(self):
         r = check(line(unit="bundle"), the_match=match(confidence=0.5))
         self.assertIn("uncertain", r.explanation)

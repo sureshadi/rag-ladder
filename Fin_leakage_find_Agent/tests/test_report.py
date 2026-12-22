@@ -77,6 +77,15 @@ class InvoiceLevelTests(unittest.TestCase):
         inv = invoice(line(unit_price="15", line_total="300.00"), tax="24.00", other_charges="6.00", total="330.00")
         self.assertEqual(report.build_report(inv, contract(), {}).invoice_flags, [])
 
+    def test_held_credit_does_not_offset_a_held_charge(self):
+        charge = line(line_id="L1", unit_price="15", line_total="999.00")  # line total wrong: review
+        credit = line(line_id="L2", description="Credit", unit_price="-5", line_total="-100.00")  # not a contract credit
+        matches = {i: LineMatch(line_id=i, method="sku", contract_id="C-1", item_id="MOUSE-01", confidence=1.0)
+                   for i in ("L1", "L2")}
+        result = report.build_report(invoice(charge, credit), contract(), matches)
+        self.assertEqual([r.status for r in result.lines], [Status.NEEDS_REVIEW] * 2)
+        self.assertEqual(result.held_for_review, Decimal("1099.00"))
+
     def test_line_without_a_match_result(self):
         result = report.build_report(invoice(), contract(), {})
         self.assertEqual(result.lines[0].status, Status.NO_CONTRACT_MATCH)

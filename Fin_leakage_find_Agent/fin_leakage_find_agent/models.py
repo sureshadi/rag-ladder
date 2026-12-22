@@ -27,6 +27,10 @@ def _unit(value: str) -> str:
     return normalize_unit(value)
 
 
+def _optional_unit(value: str | None) -> str | None:
+    return None if value is None else normalize_unit(value)
+
+
 # ---------- contract ----------
 
 class VolumeTier(Strict):
@@ -127,11 +131,11 @@ class InvoiceLine(Strict):
     description: str
     sku: str | None = None
     quantity: Decimal
-    unit: str
+    unit: str | None = None  # None when the invoice does not say what the quantity counts
     unit_price: Decimal
     line_total: Decimal | None = None
 
-    _norm = field_validator("unit")(_unit)
+    _norm = field_validator("unit")(_optional_unit)
 
 
 class Invoice(Strict):
@@ -207,6 +211,7 @@ class ReasonCode(str, Enum):
     VENDOR_MISMATCH = "VENDOR_MISMATCH"
     CURRENCY_MISMATCH = "CURRENCY_MISMATCH"
     UOM_UNKNOWN = "UOM_UNKNOWN"
+    UNIT_MISSING = "UNIT_MISSING"
     CONFLICTING_SPECIAL_RATES = "CONFLICTING_SPECIAL_RATES"
     LINE_TOTAL_MISMATCH = "LINE_TOTAL_MISMATCH"
     INVALID_QUANTITY = "INVALID_QUANTITY"
@@ -222,6 +227,7 @@ REVIEW_REASONS = frozenset({
     ReasonCode.VENDOR_MISMATCH,
     ReasonCode.CURRENCY_MISMATCH,
     ReasonCode.UOM_UNKNOWN,
+    ReasonCode.UNIT_MISSING,
     ReasonCode.CONFLICTING_SPECIAL_RATES,
     ReasonCode.LINE_TOTAL_MISMATCH,
     ReasonCode.INVALID_QUANTITY,
@@ -247,7 +253,7 @@ class LineResult(Strict):
     match: LineMatch
     contract_item: str | None = None  # the matched item's description
     quantity: Decimal
-    invoice_unit: str
+    invoice_unit: str | None
     invoice_unit_price: Decimal
     line_total: Decimal | None = None  # as printed on the invoice
     computed_total: Decimal  # quantity x unit price
