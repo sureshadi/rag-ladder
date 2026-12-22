@@ -32,6 +32,14 @@
       "description": "Early termination fee",
       "unit_price": "100.00",
       "unit": "line"
+    },
+    {
+      "item_id": "HW-ACTIVATION-CREDIT",
+      "sku": null,
+      "description": "Activation credit, one-time, on the first invoice",
+      "unit_price": "25.00",
+      "unit": "line",
+      "credit": true
     }
   ]
 }

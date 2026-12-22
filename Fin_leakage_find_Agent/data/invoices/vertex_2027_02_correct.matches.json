@@ -22,5 +22,13 @@
     "contract_id": "VM-EA-27-1093",
     "item_id": "VM-ETF",
     "confidence": 1.0
+  },
+  {
+    "line_id": "L4",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "VM-EA-27-1093",
+    "item_id": "VM-DEVICE-CREDIT",
+    "confidence": 1.0
   }
 ]

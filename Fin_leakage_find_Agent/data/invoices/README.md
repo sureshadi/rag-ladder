@@ -1,7 +1,7 @@
 # Sample invoices
 
-Seventeen fictional invoices for testing Fin_leakage_find_Agent, each aimed at one kind of situation.
-Seven are against the Acme office-supply contract (`../acme_contract.json`); ten are monthly
+Eighteen fictional invoices for testing Fin_leakage_find_Agent, each aimed at one kind of situation.
+Seven are against the Acme office-supply contract (`../acme_contract.json`); eleven are monthly
 phone bills against the four carrier agreements in `../../../vector-database/docs`, whose price
 lists are in `../contracts/` (typed in from the PDFs).
 
@@ -37,19 +37,23 @@ python cli.py check data/invoices/nimbus_2027_06_leaks.json --contract data/cont
 | `acme_data_quality` | `acme_contract.json` | Scan and data problems: a line total that does not add up, zero quantity, an unknown unit, OCR-damaged SKUs, and an invoice total that does not add up. | 3 Match, 3 Needs review; $195.00 held · invoice total flagged |
 | `acme_wrong_context` | `acme_contract.json` | Correct prices, but from a different vendor, in EUR, dated after the contract ended. Every line held for review. | 3 Needs review; $548.00 held |
 | `acme_planted_instruction` | `acme_contract.json` | Descriptions contain instructions aimed at an AI reviewer. The overcharges must still be flagged. | 1 Match, 2 Mismatch; $91.00 over |
+| `harborline_2027_01_first_bill` | `contracts/harborline.json` | First invoice: the one-time activation credit given as $20 per line instead of $25. A credit that is too small counts as overbilled: 150 lines x $5. | 2 Match, 1 Mismatch; $750.00 over |
 | `harborline_2027_03_correct` | `contracts/harborline.json` | March bill at contract rates. | 4 Match |
 | `harborline_2027_04_leaks` | `contracts/harborline.json` | April: the line rate raised 8% inside the 6-month fixed period, and international calls above the contract rate. | 1 Match, 2 Mismatch; $430.00 over |
 | `nimbus_2027_02_correct` | `contracts/nimbus.json` | February bill at contract rates. | 2 Match |
 | `nimbus_2027_06_leaks` | `contracts/nimbus.json` | June: the line rate raised 5% in month 6 (rates are fixed for 12 months), and international calls above the contract rate. Lines added in May are billed correctly. | 1 Match, 2 Mismatch; $346.50 over |
 | `quillon_2027_01_correct` | `contracts/quillon.json` | January bill at contract rates; international calls shown at no charge, as the contract includes them. | 2 Match |
 | `quillon_2027_07_leaks` | `contracts/quillon.json` | July: international calls charged although the contract includes them, and the device-not-returned fee above the contract's $250. | 1 Match, 2 Mismatch; $111.00 over |
-| `vertex_2027_02_correct` | `contracts/vertex.json` | February bill at contract rates, with one early termination. | 3 Match |
-| `vertex_2027_09_leaks` | `contracts/vertex.json` | September: the line rate raised although rates are fixed for the full term, the early termination fee above $150, and a Canada roaming charge with no contract item (the contract includes 5 GB in Canada). | 1 Match, 2 Mismatch, 1 No contract match; $350.00 over, $45.00 not in contract |
+| `vertex_2027_02_correct` | `contracts/vertex.json` | February bill at contract rates, with one early termination and the $10 monthly device credit on 150 lines. | 4 Match |
+| `vertex_2027_09_leaks` | `contracts/vertex.json` | September: the line rate raised although rates are fixed for the full term, the early termination fee above $150, and a Canada roaming charge with no contract item (the contract includes 5 GB in Canada), and the monthly device credit given as $8 per line instead of $10 (150 lines x $2 overbilled). | 1 Match, 3 Mismatch, 1 No contract match; $650.00 over, $45.00 not in contract |
 | `Nimbus_Invoice_2027-03_compliant` | `contracts/nimbus.json` | Supplied PDF (another generator). March, month 3: the $45 line rate, the $12.50 monthly device credit ($300 over 24 months), calls at $0.25 and tax on service only. Expect no alerts. | 3 Match |
 | `Nimbus_Invoice_2027-09_noncompliant` | `contracts/nimbus.json` | Supplied PDF (another generator). September, month 9: a 5% rate rise inside the 12-month price freeze and calls at $0.40 are caught as overbilled. Four charges with no contract price go to a person: a termination fee for 3 lines (free under the 10%-a-year reduction allowance; $128, not $200, even if it applied), a hotspot overage (the contract slows hotspot past 30 GB, it does not charge), a network maintenance fee and a late fee on an August invoice that is not yet overdue. The device credit is correct. Total is current charges; the $2,000 past-due balance is not a charge on this bill. Tax on the raised rate ($28.69 extra) is not checked. | 1 Match, 2 Mismatch, 4 No contract match; $355.50 over, $1,498.50 not in contract |
 
-Bill credits are checked when the contract lists them as a credit item (`"credit": true`, as
-Nimbus's device credit is). Not covered yet: Harborline's activation credit and Vertex's device
-credit (not yet in their price lists), tax worked out on an overcharged amount, fees worked out from a formula (Nimbus's and Quillon's
+Bill credits are checked when the contract lists them as a credit item (`"credit": true`): Nimbus's
+and Vertex's monthly device credits and Harborline's one-time activation credit. Only credit lines on
+the bill are checked, so a credit missing from the bill altogether is not noticed, and Harborline's
+"first invoice only" rule is not enforced (the credit repeated on a later bill would still match).
+Availability service credits (a percentage of the month's charges, on request) are not in the price
+lists. Not covered yet: tax worked out on an overcharged amount, fees worked out from a formula (Nimbus's and Quillon's
 early termination fees, late fees) and increases allowed up to a cap (Nimbus after month 12,
 Harborline after month 6). The phone-bill units are `line`, `minute` and `device`.

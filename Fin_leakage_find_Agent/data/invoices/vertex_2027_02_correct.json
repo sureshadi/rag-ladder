@@ -27,9 +27,17 @@
       "unit": "line",
       "unit_price": "150.00",
       "line_total": "150.00"
+    },
+    {
+      "line_id": "L4",
+      "description": "Device credit, Vertex-financed devices",
+      "quantity": "150",
+      "unit": "line",
+      "unit_price": "-10.00",
+      "line_total": "-1500.00"
     }
   ],
   "tax": "0.00",
   "other_charges": "560.00",
-  "total": "6740.00"
+  "total": "5240.00"
 }

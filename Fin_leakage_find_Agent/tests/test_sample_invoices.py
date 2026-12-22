@@ -1,4 +1,4 @@
-"""The 17 sample invoices in data/invoices against hand-computed expected results.
+"""The 18 sample invoices in data/invoices against hand-computed expected results.
 
 data/invoices/expected.json was written by hand, line by line, independently of the engine.
 Matches come from each invoice's hand-written <name>.matches.json, so the run is offline and
@@ -35,7 +35,7 @@ class SampleInvoiceSetTests(unittest.TestCase):
     def test_every_invoice_has_its_files(self):
         names = sorted(p.stem for p in INVOICES.glob("*.json") if not p.stem.endswith(".matches") and p.stem != "expected")
         self.assertEqual(names, sorted(EXPECTED))
-        self.assertEqual(len(names), 17)
+        self.assertEqual(len(names), 18)
         for name in names:
             with self.subTest(name=name):
                 self.assertTrue((INVOICES / f"{name}.matches.json").is_file())

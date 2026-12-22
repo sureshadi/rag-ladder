@@ -25,6 +25,14 @@
       "description": "Early termination fee (excluding device balance)",
       "unit_price": "150.00",
       "unit": "line"
+    },
+    {
+      "item_id": "VM-DEVICE-CREDIT",
+      "sku": null,
+      "description": "Device credit, monthly for 36 months, on lines with a Vertex-financed device",
+      "unit_price": "10.00",
+      "unit": "line",
+      "credit": true
     }
   ]
 }

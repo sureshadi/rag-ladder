@@ -412,6 +412,44 @@
       }
     }
   },
+  "harborline_2027_01_first_bill": {
+    "about": "First invoice: the one-time activation credit given as $20 per line instead of $25. A credit that is too small counts as overbilled: 150 lines x $5.",
+    "contract": "contracts/harborline.json",
+    "status_counts": {
+      "Match": 2,
+      "Mismatch": 1,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "750.00",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "not_in_contract": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L2": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "750.00"
+      },
+      "L3": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      }
+    }
+  },
   "harborline_2027_03_correct": {
     "about": "March bill at contract rates.",
     "contract": "contracts/harborline.json",
@@ -634,10 +672,10 @@
     }
   },
   "vertex_2027_02_correct": {
-    "about": "February bill at contract rates, with one early termination.",
+    "about": "February bill at contract rates, with one early termination and the $10 monthly device credit on 150 lines.",
     "contract": "contracts/vertex.json",
     "status_counts": {
-      "Match": 3,
+      "Match": 4,
       "Mismatch": 0,
       "No contract match": 0,
       "Needs review": 0
@@ -668,19 +706,26 @@
           "PRICE_MATCH"
         ],
         "difference_total": "0.00"
+      },
+      "L4": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
       }
     }
   },
   "vertex_2027_09_leaks": {
-    "about": "September: the line rate raised although rates are fixed for the full term, the early termination fee above $150, and a Canada roaming charge with no contract item (the contract includes 5 GB in Canada).",
+    "about": "September: the line rate raised although rates are fixed for the full term, the early termination fee above $150, and a Canada roaming charge with no contract item (the contract includes 5 GB in Canada), and the monthly device credit given as $8 per line instead of $10 (150 lines x $2 overbilled).",
     "contract": "contracts/vertex.json",
     "status_counts": {
       "Match": 1,
-      "Mismatch": 2,
+      "Mismatch": 3,
       "No contract match": 1,
       "Needs review": 0
     },
-    "overbilled": "350.00",
+    "overbilled": "650.00",
     "underbilled": "0.00",
     "held_for_review": "0.00",
     "not_in_contract": "45.00",
@@ -713,6 +758,13 @@
           "NO_CONTRACT_ITEM"
         ],
         "difference_total": null
+      },
+      "L5": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "300.00"
       }
     }
   },

@@ -35,9 +35,17 @@
       "unit": "GB",
       "unit_price": "15.00",
       "line_total": "45.00"
+    },
+    {
+      "line_id": "L5",
+      "description": "Device credit, Vertex-financed devices",
+      "quantity": "150",
+      "unit": "line",
+      "unit_price": "-8.00",
+      "line_total": "-1200.00"
     }
   ],
   "tax": "0.00",
   "other_charges": "580.00",
-  "total": "7295.00"
+  "total": "6095.00"
 }

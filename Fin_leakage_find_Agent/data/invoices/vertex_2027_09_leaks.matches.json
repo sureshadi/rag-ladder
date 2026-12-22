@@ -27,5 +27,13 @@
     "line_id": "L4",
     "method": "none",
     "rationale": "Hand-written label for this sample"
+  },
+  {
+    "line_id": "L5",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "VM-EA-27-1093",
+    "item_id": "VM-DEVICE-CREDIT",
+    "confidence": 1.0
   }
 ]
