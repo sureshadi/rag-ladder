@@ -285,3 +285,4 @@ class InvoiceReport(Strict):
     overbilled: Decimal
     underbilled: Decimal
     held_for_review: Decimal
+    not_in_contract: Decimal = Decimal(0)  # charges on "No contract match" lines: no agreed price to check

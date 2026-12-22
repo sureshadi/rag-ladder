@@ -36,6 +36,7 @@ class SampleInvoiceTests(unittest.TestCase):
         r = self.report
         self.assertEqual(r.status_counts, {"Match": 5, "Mismatch": 2, "No contract match": 1, "Needs review": 2})
         self.assertEqual((r.overbilled, r.underbilled, r.held_for_review), (Decimal("140.00"), Decimal("0.00"), Decimal("175.00")))
+        self.assertEqual(r.not_in_contract, Decimal("90.00"))  # L8, the desk lamp
         self.assertEqual(r.invoice_flags, [])
 
     def test_line_differences(self):
@@ -63,7 +64,7 @@ class SampleInvoiceTests(unittest.TestCase):
     def test_text_report(self):
         text = report.format_text(self.report)
         self.assertIn("Summary: 5 Match, 2 Mismatch, 1 No contract match, 2 Needs review", text)
-        self.assertIn("Overbilled $140.00 · underbilled $0.00 · held for review $175.00", text)
+        self.assertIn("Overbilled $140.00 · underbilled $0.00 · held for review $175.00 · not in contract $90.00", text)
 
 
 class InvoiceLevelTests(unittest.TestCase):
@@ -85,6 +86,15 @@ class InvoiceLevelTests(unittest.TestCase):
         result = report.build_report(invoice(charge, credit), contract(), matches)
         self.assertEqual([r.status for r in result.lines], [Status.NEEDS_REVIEW] * 2)
         self.assertEqual(result.held_for_review, Decimal("1099.00"))
+
+    def test_not_in_contract_total(self):
+        fee = line(line_id="L1", description="Maintenance fee", unit_price="2.99", quantity="150", line_total="448.50")
+        credit = line(line_id="L2", description="Goodwill credit", unit_price="-50", quantity="1", line_total="-50.00")
+        result = report.build_report(invoice(fee, credit), contract(), {})
+        # An unmatched charge has no agreed price; an unmatched credit is held, since a negative price is valid
+        # only on a contract credit. Neither total lets one line offset the other.
+        self.assertEqual([r.status for r in result.lines], [Status.NO_CONTRACT_MATCH, Status.NEEDS_REVIEW])
+        self.assertEqual((result.not_in_contract, result.held_for_review), (Decimal("448.50"), Decimal("50.00")))
 
     def test_line_without_a_match_result(self):
         result = report.build_report(invoice(), contract(), {})
@@ -116,6 +126,7 @@ class CheckCommandTests(unittest.TestCase):
         code, out, _ = self.run_cli(self.ARGS + ["--json"])
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)["held_for_review"], "175.00")
+        self.assertEqual(json.loads(out)["not_in_contract"], "90.00")
 
     def test_bad_file(self):
         code, _, err = self.run_cli(["check", "missing.json", "--contract", str(SAMPLE_CONTRACT), "--matches", str(SAMPLE_MATCHES)])

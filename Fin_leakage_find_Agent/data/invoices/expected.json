@@ -11,6 +11,7 @@
     "overbilled": "0.00",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -97,6 +98,7 @@
     "overbilled": "213.25",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -155,6 +157,7 @@
     "overbilled": "0.00",
     "underbilled": "45.00",
     "held_for_review": "0.00",
+    "not_in_contract": "277.50",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -206,6 +209,7 @@
     "overbilled": "4.00",
     "underbilled": "0.00",
     "held_for_review": "87.00",
+    "not_in_contract": "58.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -272,6 +276,7 @@
     "overbilled": "0.00",
     "underbilled": "0.00",
     "held_for_review": "195.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [
       "INVOICE_TOTAL_MISMATCH"
     ],
@@ -334,6 +339,7 @@
     "overbilled": "0.00",
     "underbilled": "0.00",
     "held_for_review": "548.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -380,6 +386,7 @@
     "overbilled": "91.00",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -417,6 +424,7 @@
     "overbilled": "0.00",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -461,6 +469,7 @@
     "overbilled": "430.00",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -498,6 +507,7 @@
     "overbilled": "0.00",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -528,6 +538,7 @@
     "overbilled": "346.50",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -565,6 +576,7 @@
     "overbilled": "0.00",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -595,6 +607,7 @@
     "overbilled": "111.00",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -632,6 +645,7 @@
     "overbilled": "0.00",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -669,6 +683,7 @@
     "overbilled": "350.00",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "45.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -714,6 +729,7 @@
     "overbilled": "0.00",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "0.00",
     "invoice_flags": [],
     "lines": {
       "L1": {
@@ -752,6 +768,7 @@
     "overbilled": "355.50",
     "underbilled": "0.00",
     "held_for_review": "0.00",
+    "not_in_contract": "1498.50",
     "invoice_flags": [],
     "lines": {
       "L1": {

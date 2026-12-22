@@ -49,6 +49,7 @@ class SampleInvoiceSetTests(unittest.TestCase):
                 self.assertEqual(result.overbilled, Decimal(spec["overbilled"]))
                 self.assertEqual(result.underbilled, Decimal(spec["underbilled"]))
                 self.assertEqual(result.held_for_review, Decimal(spec["held_for_review"]))
+                self.assertEqual(result.not_in_contract, Decimal(spec["not_in_contract"]))
                 self.assertEqual([f.value for f in result.invoice_flags], spec["invoice_flags"])
 
     def test_every_line(self):

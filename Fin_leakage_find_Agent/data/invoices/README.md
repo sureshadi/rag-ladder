@@ -12,7 +12,7 @@ For each invoice:
 - `<name>.matches.json`: hand-written labels saying which contract item each line is, so
   `cli.py check ... --matches` runs offline and gives the same result every time.
 - `expected.json`: the result worked out by hand for every line (status, reason codes, dollar
-  difference) and every invoice (counts, overbilled, underbilled, held for review, flags).
+  difference) and every invoice (counts, overbilled, underbilled, held for review, not in contract, flags).
   `tests/test_sample_invoices.py` checks the engine against it.
 
 The two `Nimbus_Invoice_*` invoices came with their own PDFs, made by another tool with a
@@ -32,8 +32,8 @@ python cli.py check data/invoices/nimbus_2027_06_leaks.json --contract data/cont
 |---|---|---|---|
 | `acme_clean` | `acme_contract.json` | Every price correct, including unit conversions, a volume tier, the discount and the base support rate outside the holiday window. Expect no alerts. | 10 Match |
 | `acme_overbilling` | `acme_contract.json` | Common overcharges: volume tier not applied, discount not applied, holiday rate ignored, per-piece price above the box price, a small price creep. | 1 Match, 5 Mismatch; $213.25 over |
-| `acme_underbilling_new_items` | `acme_contract.json` | Prices below contract (underbilled) and items the contract does not list. | 1 Match, 2 Mismatch, 2 No contract match; $45.00 under |
-| `acme_messy_descriptions` | `acme_contract.json` | No SKUs and reworded names. The matches are labels for what a correct matcher should return: reworded items matched, a different wattage not matched, a vague charger held for review. | 4 Match, 1 Mismatch, 1 No contract match, 1 Needs review; $4.00 over, $87.00 held |
+| `acme_underbilling_new_items` | `acme_contract.json` | Prices below contract (underbilled) and items the contract does not list. | 1 Match, 2 Mismatch, 2 No contract match; $45.00 under, $277.50 not in contract |
+| `acme_messy_descriptions` | `acme_contract.json` | No SKUs and reworded names. The matches are labels for what a correct matcher should return: reworded items matched, a different wattage not matched, a vague charger held for review. | 4 Match, 1 Mismatch, 1 No contract match, 1 Needs review; $4.00 over, $87.00 held, $58.00 not in contract |
 | `acme_data_quality` | `acme_contract.json` | Scan and data problems: a line total that does not add up, zero quantity, an unknown unit, OCR-damaged SKUs, and an invoice total that does not add up. | 3 Match, 3 Needs review; $195.00 held · invoice total flagged |
 | `acme_wrong_context` | `acme_contract.json` | Correct prices, but from a different vendor, in EUR, dated after the contract ended. Every line held for review. | 3 Needs review; $548.00 held |
 | `acme_planted_instruction` | `acme_contract.json` | Descriptions contain instructions aimed at an AI reviewer. The overcharges must still be flagged. | 1 Match, 2 Mismatch; $91.00 over |
@@ -44,9 +44,9 @@ python cli.py check data/invoices/nimbus_2027_06_leaks.json --contract data/cont
 | `quillon_2027_01_correct` | `contracts/quillon.json` | January bill at contract rates; international calls shown at no charge, as the contract includes them. | 2 Match |
 | `quillon_2027_07_leaks` | `contracts/quillon.json` | July: international calls charged although the contract includes them, and the device-not-returned fee above the contract's $250. | 1 Match, 2 Mismatch; $111.00 over |
 | `vertex_2027_02_correct` | `contracts/vertex.json` | February bill at contract rates, with one early termination. | 3 Match |
-| `vertex_2027_09_leaks` | `contracts/vertex.json` | September: the line rate raised although rates are fixed for the full term, the early termination fee above $150, and a Canada roaming charge with no contract item (the contract includes 5 GB in Canada). | 1 Match, 2 Mismatch, 1 No contract match; $350.00 over |
+| `vertex_2027_09_leaks` | `contracts/vertex.json` | September: the line rate raised although rates are fixed for the full term, the early termination fee above $150, and a Canada roaming charge with no contract item (the contract includes 5 GB in Canada). | 1 Match, 2 Mismatch, 1 No contract match; $350.00 over, $45.00 not in contract |
 | `Nimbus_Invoice_2027-03_compliant` | `contracts/nimbus.json` | Supplied PDF (another generator). March, month 3: the $45 line rate, the $12.50 monthly device credit ($300 over 24 months), calls at $0.25 and tax on service only. Expect no alerts. | 3 Match |
-| `Nimbus_Invoice_2027-09_noncompliant` | `contracts/nimbus.json` | Supplied PDF (another generator). September, month 9: a 5% rate rise inside the 12-month price freeze and calls at $0.40 are caught as overbilled. Four charges with no contract price go to a person: a termination fee for 3 lines (free under the 10%-a-year reduction allowance; $128, not $200, even if it applied), a hotspot overage (the contract slows hotspot past 30 GB, it does not charge), a network maintenance fee and a late fee on an August invoice that is not yet overdue. The device credit is correct. Total is current charges; the $2,000 past-due balance is not a charge on this bill. Tax on the raised rate ($28.69 extra) is not checked. | 1 Match, 2 Mismatch, 4 No contract match; $355.50 over |
+| `Nimbus_Invoice_2027-09_noncompliant` | `contracts/nimbus.json` | Supplied PDF (another generator). September, month 9: a 5% rate rise inside the 12-month price freeze and calls at $0.40 are caught as overbilled. Four charges with no contract price go to a person: a termination fee for 3 lines (free under the 10%-a-year reduction allowance; $128, not $200, even if it applied), a hotspot overage (the contract slows hotspot past 30 GB, it does not charge), a network maintenance fee and a late fee on an August invoice that is not yet overdue. The device credit is correct. Total is current charges; the $2,000 past-due balance is not a charge on this bill. Tax on the raised rate ($28.69 extra) is not checked. | 1 Match, 2 Mismatch, 4 No contract match; $355.50 over, $1,498.50 not in contract |
 
 Bill credits are checked when the contract lists them as a credit item (`"credit": true`, as
 Nimbus's device credit is). Not covered yet: Harborline's activation credit and Vertex's device

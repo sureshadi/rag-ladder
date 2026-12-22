@@ -64,6 +64,7 @@ def build_report(
         underbilled=money.money(-sum((d for d in mismatched if d < 0), start=0)),
         # Money in question: a held credit counts by its size, so it cannot offset a held charge.
         held_for_review=money.money(sum((abs(r.line_amount) for r in results if r.status == Status.NEEDS_REVIEW), start=0)),
+        not_in_contract=money.money(sum((abs(r.line_amount) for r in results if r.status == Status.NO_CONTRACT_MATCH), start=0)),
     )
 
 
@@ -144,7 +145,8 @@ def format_text(report: InvoiceReport) -> str:
     out.append(f"Summary: {counts}")
     out.append(f"Overbilled {money.fmt_amount(report.overbilled)} · "
                f"underbilled {money.fmt_amount(report.underbilled)} · "
-               f"held for review {money.fmt_amount(report.held_for_review)}")
+               f"held for review {money.fmt_amount(report.held_for_review)} · "
+               f"not in contract {money.fmt_amount(report.not_in_contract)}")
     if ReasonCode.INVOICE_TOTAL_MISMATCH in report.invoice_flags:
         out.append(f"Invoice total does not add up: stated {money.fmt_amount(report.stated_total)}, "
                    f"lines plus tax and charges come to {money.fmt_amount(report.computed_total)}.")
