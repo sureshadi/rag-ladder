@@ -1,0 +1,26 @@
+[
+  {
+    "line_id": "L1",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "QW-ENT-2027-0201",
+    "item_id": "QW-LINE",
+    "confidence": 1.0
+  },
+  {
+    "line_id": "L2",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "QW-ENT-2027-0201",
+    "item_id": "QW-INTL-MIN",
+    "confidence": 1.0
+  },
+  {
+    "line_id": "L3",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "QW-ENT-2027-0201",
+    "item_id": "QW-DEVICE-NR",
+    "confidence": 1.0
+  }
+]

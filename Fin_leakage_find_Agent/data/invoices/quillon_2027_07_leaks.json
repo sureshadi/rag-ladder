@@ -1,0 +1,35 @@
+{
+  "invoice_number": "QW-2027-07-0201",
+  "vendor": "Quillon Wireless, Inc.",
+  "invoice_date": "2027-07-01",
+  "currency": "USD",
+  "lines": [
+    {
+      "line_id": "L1",
+      "description": "Enterprise Complete lines, June 2027",
+      "quantity": "150",
+      "unit": "line",
+      "unit_price": "58.00",
+      "line_total": "8700.00"
+    },
+    {
+      "line_id": "L2",
+      "description": "International calls",
+      "quantity": "240",
+      "unit": "min",
+      "unit_price": "0.15",
+      "line_total": "36.00"
+    },
+    {
+      "line_id": "L3",
+      "description": "Device not returned fee",
+      "quantity": "3",
+      "unit": "device",
+      "unit_price": "275.00",
+      "line_total": "825.00"
+    }
+  ],
+  "tax": "0.00",
+  "other_charges": "805.00",
+  "total": "10366.00"
+}

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Write the sample invoice and contract PDFs in data/ from the sample JSON files.
 
-    python scripts/make_sample_pdfs.py
+    python scripts/make_sample_pdfs.py          # text PDFs (identical bytes on every run)
+    python scripts/make_sample_pdfs.py --scan   # also recreate the scan sample (its bytes vary per run)
 
 Creates, from data/acme_invoice.json and data/acme_contract.json:
     data/acme_invoice.pdf        text PDF of the 10-line invoice (L10's misprinted $105.00 included)
     data/acme_contract.pdf       text PDF of the price list, terms written out in sentences
     data/acme_invoice_scan.pdf   image-only PDF (no text layer), to test the "scanned" message
+and, for every data/invoices/<name>.json, data/invoices/<name>.pdf.
 
 The text PDFs are written byte by byte (no PDF library), so they come out identical on every run.
 All companies and documents are fictional.
@@ -167,19 +169,29 @@ def scan_pdf(lines: list[str], path: Path) -> None:
     image.save(path, "PDF", resolution=100.0)
 
 
+def sample_invoices() -> list[Path]:
+    return sorted(p for p in (DATA / "invoices").glob("*.json") if not p.name.endswith(".matches.json") and p.stem != "expected")
+
+
 def build() -> dict[str, bytes]:
+    """Relative path in data/ -> PDF bytes, for every text PDF."""
     inv = json.loads((DATA / "acme_invoice.json").read_text())
     con = json.loads((DATA / "acme_contract.json").read_text())
-    return {"acme_invoice.pdf": pdf_bytes(invoice_lines(inv)), "acme_contract.pdf": pdf_bytes(contract_lines(con))}
+    pdfs = {"acme_invoice.pdf": pdf_bytes(invoice_lines(inv)), "acme_contract.pdf": pdf_bytes(contract_lines(con))}
+    for path in sample_invoices():
+        pdfs[f"invoices/{path.stem}.pdf"] = pdf_bytes(invoice_lines(json.loads(path.read_text())))
+    return pdfs
 
 
 def main() -> int:
     for name, data in build().items():
         (DATA / name).write_bytes(data)
         print(f"wrote data/{name}")
-    inv = json.loads((DATA / "acme_invoice.json").read_text())
-    scan_pdf(invoice_lines(inv), DATA / "acme_invoice_scan.pdf")
-    print("wrote data/acme_invoice_scan.pdf")
+    scan = DATA / "acme_invoice_scan.pdf"
+    if "--scan" in sys.argv[1:] or not scan.exists():
+        inv = json.loads((DATA / "acme_invoice.json").read_text())
+        scan_pdf(invoice_lines(inv), scan)
+        print("wrote data/acme_invoice_scan.pdf")
     return 0
 
 

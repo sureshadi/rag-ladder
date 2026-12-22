@@ -1,0 +1,37 @@
+{
+  "contract_id": "HW-SMB-2027-0057",
+  "vendor": "Harborline Wireless Co.",
+  "currency": "USD",
+  "start_date": "2027-01-01",
+  "end_date": "2027-12-31",
+  "items": [
+    {
+      "item_id": "HW-LINE",
+      "sku": null,
+      "description": "Harborline Business Essentials line, monthly",
+      "unit_price": "35.00",
+      "unit": "line"
+    },
+    {
+      "item_id": "HW-INTL",
+      "sku": null,
+      "description": "International text and data add-on, monthly",
+      "unit_price": "10.00",
+      "unit": "line"
+    },
+    {
+      "item_id": "HW-INTL-MIN",
+      "sku": null,
+      "description": "International calls",
+      "unit_price": "0.35",
+      "unit": "minute"
+    },
+    {
+      "item_id": "HW-ETF",
+      "sku": null,
+      "description": "Early termination fee",
+      "unit_price": "100.00",
+      "unit": "line"
+    }
+  ]
+}

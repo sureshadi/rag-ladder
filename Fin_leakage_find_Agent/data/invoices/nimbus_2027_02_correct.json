@@ -1,0 +1,27 @@
+{
+  "invoice_number": "NW-2027-02-0418",
+  "vendor": "Nimbus Wireless, Inc.",
+  "invoice_date": "2027-02-01",
+  "currency": "USD",
+  "lines": [
+    {
+      "line_id": "L1",
+      "description": "Business Unlimited Plus lines, February 2027",
+      "quantity": "150",
+      "unit": "line",
+      "unit_price": "45.00",
+      "line_total": "6750.00"
+    },
+    {
+      "line_id": "L2",
+      "description": "International calls",
+      "quantity": "300",
+      "unit": "min",
+      "unit_price": "0.25",
+      "line_total": "75.00"
+    }
+  ],
+  "tax": "0.00",
+  "other_charges": "610.00",
+  "total": "7435.00"
+}

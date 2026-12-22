@@ -1,0 +1,26 @@
+[
+  {
+    "line_id": "L1",
+    "method": "sku",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "C-2026-ACME",
+    "item_id": "MOUSE-01",
+    "confidence": 1.0
+  },
+  {
+    "line_id": "L2",
+    "method": "sku",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "C-2026-ACME",
+    "item_id": "CHG-65W",
+    "confidence": 1.0
+  },
+  {
+    "line_id": "L3",
+    "method": "sku",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "C-2026-ACME",
+    "item_id": "SUP-HR",
+    "confidence": 1.0
+  }
+]

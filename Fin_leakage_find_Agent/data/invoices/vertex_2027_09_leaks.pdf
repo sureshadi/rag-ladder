@@ -1,0 +1,62 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1160 >>
+stream
+BT
+14 TL
+50 750 Td
+/F1 10 Tf (Fictional sample document for training use only. All companies are fictional.) Tj T*
+/F1 10 Tf () Tj T*
+/F2 12 Tf (VERTEX MOBILE, LLC) Tj T*
+/F1 10 Tf (450 Commerce Way, Springfield, IL 62702) Tj T*
+/F1 10 Tf () Tj T*
+/F2 12 Tf (INVOICE) Tj T*
+/F1 10 Tf (Invoice number: VM-2027-09-1093) Tj T*
+/F1 10 Tf (Invoice date: September 1, 2027) Tj T*
+/F1 10 Tf (Bill to: Example Buyer Corp., 1200 Industrial Parkway, Springfield, IL 62701) Tj T*
+/F1 10 Tf (Currency: USD) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (No. | SKU | Description | Qty | Unit | Unit price | Line total) Tj T*
+/F1 10 Tf (1 | - | Business Max 5G lines, September 2027 | 150 | line | $42.00 | $6,300.00) Tj T*
+/F1 10 Tf (2 | - | International calls | 100 | min | $0.20 | $20.00) Tj T*
+/F1 10 Tf (3 | - | Early termination fee | 2 | line | $175.00 | $350.00) Tj T*
+/F1 10 Tf (4 | - | Roaming data, Canada | 3 | GB | $15.00 | $45.00) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (Subtotal: $6,715.00) Tj T*
+/F1 10 Tf (Tax: $0.00) Tj T*
+/F1 10 Tf (Other charges: $580.00) Tj T*
+/F1 10 Tf (Total due: $7,295.00) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (Payment terms: net 30 days.) Tj T*
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000001526 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1662
+%%EOF

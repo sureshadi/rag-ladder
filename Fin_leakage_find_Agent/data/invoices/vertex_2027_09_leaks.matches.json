@@ -1,0 +1,31 @@
+[
+  {
+    "line_id": "L1",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "VM-EA-27-1093",
+    "item_id": "VM-LINE",
+    "confidence": 1.0
+  },
+  {
+    "line_id": "L2",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "VM-EA-27-1093",
+    "item_id": "VM-INTL-MIN",
+    "confidence": 1.0
+  },
+  {
+    "line_id": "L3",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "VM-EA-27-1093",
+    "item_id": "VM-ETF",
+    "confidence": 1.0
+  },
+  {
+    "line_id": "L4",
+    "method": "none",
+    "rationale": "Hand-written label for this sample"
+  }
+]

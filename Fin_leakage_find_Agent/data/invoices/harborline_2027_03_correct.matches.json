@@ -1,0 +1,34 @@
+[
+  {
+    "line_id": "L1",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "HW-SMB-2027-0057",
+    "item_id": "HW-LINE",
+    "confidence": 1.0
+  },
+  {
+    "line_id": "L2",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "HW-SMB-2027-0057",
+    "item_id": "HW-INTL",
+    "confidence": 1.0
+  },
+  {
+    "line_id": "L3",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "HW-SMB-2027-0057",
+    "item_id": "HW-INTL-MIN",
+    "confidence": 1.0
+  },
+  {
+    "line_id": "L4",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "HW-SMB-2027-0057",
+    "item_id": "HW-ETF",
+    "confidence": 1.0
+  }
+]

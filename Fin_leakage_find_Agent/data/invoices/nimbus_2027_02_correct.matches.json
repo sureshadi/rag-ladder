@@ -1,0 +1,18 @@
+[
+  {
+    "line_id": "L1",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "NW-BSA-2027-0418",
+    "item_id": "NW-LINE",
+    "confidence": 1.0
+  },
+  {
+    "line_id": "L2",
+    "method": "manual",
+    "rationale": "Hand-written label for this sample",
+    "contract_id": "NW-BSA-2027-0418",
+    "item_id": "NW-INTL-MIN",
+    "confidence": 1.0
+  }
+]

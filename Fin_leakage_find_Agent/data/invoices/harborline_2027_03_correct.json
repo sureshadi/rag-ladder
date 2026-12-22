@@ -1,0 +1,43 @@
+{
+  "invoice_number": "HW-2027-03-5501",
+  "vendor": "Harborline Wireless Co.",
+  "invoice_date": "2027-03-01",
+  "currency": "USD",
+  "lines": [
+    {
+      "line_id": "L1",
+      "description": "Business Essentials lines, March 2027",
+      "quantity": "150",
+      "unit": "line",
+      "unit_price": "35.00",
+      "line_total": "5250.00"
+    },
+    {
+      "line_id": "L2",
+      "description": "International add-on",
+      "quantity": "20",
+      "unit": "line",
+      "unit_price": "10.00",
+      "line_total": "200.00"
+    },
+    {
+      "line_id": "L3",
+      "description": "International calls",
+      "quantity": "120",
+      "unit": "min",
+      "unit_price": "0.35",
+      "line_total": "42.00"
+    },
+    {
+      "line_id": "L4",
+      "description": "Early termination fee",
+      "quantity": "2",
+      "unit": "line",
+      "unit_price": "100.00",
+      "line_total": "200.00"
+    }
+  ],
+  "tax": "0.00",
+  "other_charges": "498.30",
+  "total": "6190.30"
+}

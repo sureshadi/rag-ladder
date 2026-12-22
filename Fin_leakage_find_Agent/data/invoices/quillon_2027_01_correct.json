@@ -1,0 +1,27 @@
+{
+  "invoice_number": "QW-2027-01-0201",
+  "vendor": "Quillon Wireless, Inc.",
+  "invoice_date": "2027-02-01",
+  "currency": "USD",
+  "lines": [
+    {
+      "line_id": "L1",
+      "description": "Enterprise Complete lines, January 2027",
+      "quantity": "150",
+      "unit": "line",
+      "unit_price": "58.00",
+      "line_total": "8700.00"
+    },
+    {
+      "line_id": "L2",
+      "description": "International calls (included)",
+      "quantity": "95",
+      "unit": "min",
+      "unit_price": "0.00",
+      "line_total": "0.00"
+    }
+  ],
+  "tax": "0.00",
+  "other_charges": "790.00",
+  "total": "9490.00"
+}

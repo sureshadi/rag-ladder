@@ -1,0 +1,23 @@
+{
+  "contract_id": "NW-BSA-2027-0418",
+  "vendor": "Nimbus Wireless, Inc.",
+  "currency": "USD",
+  "start_date": "2027-01-01",
+  "end_date": "2028-12-31",
+  "items": [
+    {
+      "item_id": "NW-LINE",
+      "sku": null,
+      "description": "Nimbus Business Unlimited Plus line, monthly",
+      "unit_price": "45.00",
+      "unit": "line"
+    },
+    {
+      "item_id": "NW-INTL-MIN",
+      "sku": null,
+      "description": "International calls",
+      "unit_price": "0.25",
+      "unit": "minute"
+    }
+  ]
+}

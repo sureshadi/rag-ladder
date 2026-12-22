@@ -1,0 +1,65 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1345 >>
+stream
+BT
+14 TL
+50 750 Td
+/F1 10 Tf (Fictional sample document for training use only. All companies are fictional.) Tj T*
+/F1 10 Tf () Tj T*
+/F2 12 Tf (ACME OFFICE SUPPLY) Tj T*
+/F1 10 Tf (450 Commerce Way, Springfield, IL 62702) Tj T*
+/F1 10 Tf () Tj T*
+/F2 12 Tf (INVOICE) Tj T*
+/F1 10 Tf (Invoice number: INV-2026-1218) Tj T*
+/F1 10 Tf (Invoice date: December 18, 2026) Tj T*
+/F1 10 Tf (Bill to: Example Buyer Corp., 1200 Industrial Parkway, Springfield, IL 62701) Tj T*
+/F1 10 Tf (Currency: USD) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (No. | SKU | Description | Qty | Unit | Unit price | Line total) Tj T*
+/F1 10 Tf (1 | - | Cordless mouse | 15 | each | $15.00 | $225.00) Tj T*
+/F1 10 Tf (2 | - | USB type-C lead 1 metre | 20 | each | $8.00 | $160.00) Tj T*
+/F1 10 Tf (3 | - | Laptop charger 90W | 2 | each | $29.00 | $58.00) Tj T*
+/F1 10 Tf (4 | - | Charger for laptop | 3 | each | $29.00 | $87.00) Tj T*
+/F1 10 Tf (5 | - | Coffee, ground, 1 kg bag | 6 | kg | $4.50 | $27.00) Tj T*
+/F1 10 Tf (6 | - | X5 toner | 1 | each | $72.00 | $72.00) Tj T*
+/F1 10 Tf (7 | - | Wrist pad for keyboard | 4 | each | $16.00 | $64.00) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (Subtotal: $693.00) Tj T*
+/F1 10 Tf (Tax: $0.00) Tj T*
+/F1 10 Tf (Other charges: $0.00) Tj T*
+/F1 10 Tf (Total due: $693.00) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (Payment terms: net 30 days.) Tj T*
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000001711 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1847
+%%EOF

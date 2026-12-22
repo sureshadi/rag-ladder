@@ -1,0 +1,30 @@
+{
+  "contract_id": "VM-EA-27-1093",
+  "vendor": "Vertex Mobile, LLC",
+  "currency": "USD",
+  "start_date": "2027-01-01",
+  "end_date": "2029-12-31",
+  "items": [
+    {
+      "item_id": "VM-LINE",
+      "sku": null,
+      "description": "Vertex Business Max 5G line, monthly",
+      "unit_price": "40.00",
+      "unit": "line"
+    },
+    {
+      "item_id": "VM-INTL-MIN",
+      "sku": null,
+      "description": "International calls",
+      "unit_price": "0.20",
+      "unit": "minute"
+    },
+    {
+      "item_id": "VM-ETF",
+      "sku": null,
+      "description": "Early termination fee (excluding device balance)",
+      "unit_price": "150.00",
+      "unit": "line"
+    }
+  ]
+}

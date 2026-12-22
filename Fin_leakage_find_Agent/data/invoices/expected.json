@@ -1,0 +1,704 @@
+{
+  "acme_clean": {
+    "about": "Every price correct, including unit conversions, a volume tier, the discount and the base support rate outside the holiday window. Expect no alerts.",
+    "contract": "acme_contract.json",
+    "status_counts": {
+      "Match": 10,
+      "Mismatch": 0,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "0.00",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L4": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L5": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L6": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L7": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_WITHIN_TOLERANCE"
+        ],
+        "difference_total": "-0.01"
+      },
+      "L8": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L9": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L10": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      }
+    }
+  },
+  "acme_overbilling": {
+    "about": "Common overcharges: volume tier not applied, discount not applied, holiday rate ignored, per-piece price above the box price, a small price creep.",
+    "contract": "acme_contract.json",
+    "status_counts": {
+      "Match": 1,
+      "Mismatch": 5,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "213.25",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "90.00"
+      },
+      "L2": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "32.00"
+      },
+      "L3": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "80.00"
+      },
+      "L4": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "10.00"
+      },
+      "L5": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L6": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "1.25"
+      }
+    }
+  },
+  "acme_underbilling_new_items": {
+    "about": "Prices below contract (underbilled) and items the contract does not list.",
+    "contract": "acme_contract.json",
+    "status_counts": {
+      "Match": 1,
+      "Mismatch": 2,
+      "No contract match": 2,
+      "Needs review": 0
+    },
+    "overbilled": "0.00",
+    "underbilled": "45.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_BELOW_CONTRACT"
+        ],
+        "difference_total": "-30.00"
+      },
+      "L2": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_BELOW_CONTRACT"
+        ],
+        "difference_total": "-15.00"
+      },
+      "L3": {
+        "status": "No contract match",
+        "reasons": [
+          "NO_CONTRACT_ITEM"
+        ],
+        "difference_total": null
+      },
+      "L4": {
+        "status": "No contract match",
+        "reasons": [
+          "NO_CONTRACT_ITEM"
+        ],
+        "difference_total": null
+      },
+      "L5": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      }
+    }
+  },
+  "acme_messy_descriptions": {
+    "about": "No SKUs and reworded names. The matches are labels for what a correct matcher should return: reworded items matched, a different wattage not matched, a vague charger held for review.",
+    "contract": "acme_contract.json",
+    "status_counts": {
+      "Match": 4,
+      "Mismatch": 1,
+      "No contract match": 1,
+      "Needs review": 1
+    },
+    "overbilled": "4.00",
+    "underbilled": "0.00",
+    "held_for_review": "87.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "No contract match",
+        "reasons": [
+          "NO_CONTRACT_ITEM"
+        ],
+        "difference_total": null
+      },
+      "L4": {
+        "status": "Needs review",
+        "reasons": [
+          "LOW_CONFIDENCE_MATCH",
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L5": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L6": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L7": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "4.00"
+      }
+    }
+  },
+  "acme_data_quality": {
+    "about": "Scan and data problems: a line total that does not add up, zero quantity, an unknown unit, OCR-damaged SKUs, and an invoice total that does not add up.",
+    "contract": "acme_contract.json",
+    "status_counts": {
+      "Match": 3,
+      "Mismatch": 0,
+      "No contract match": 0,
+      "Needs review": 3
+    },
+    "overbilled": "0.00",
+    "underbilled": "0.00",
+    "held_for_review": "195.00",
+    "invoice_flags": [
+      "INVOICE_TOTAL_MISMATCH"
+    ],
+    "lines": {
+      "L1": {
+        "status": "Needs review",
+        "reasons": [
+          "LINE_TOTAL_MISMATCH",
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L2": {
+        "status": "Needs review",
+        "reasons": [
+          "INVALID_QUANTITY",
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "Needs review",
+        "reasons": [
+          "UOM_UNKNOWN"
+        ],
+        "difference_total": null
+      },
+      "L4": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L5": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L6": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      }
+    }
+  },
+  "acme_wrong_context": {
+    "about": "Correct prices, but from a different vendor, in EUR, dated after the contract ended. Every line held for review.",
+    "contract": "acme_contract.json",
+    "status_counts": {
+      "Match": 0,
+      "Mismatch": 0,
+      "No contract match": 0,
+      "Needs review": 3
+    },
+    "overbilled": "0.00",
+    "underbilled": "0.00",
+    "held_for_review": "548.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Needs review",
+        "reasons": [
+          "VENDOR_MISMATCH",
+          "CURRENCY_MISMATCH",
+          "CONTRACT_NOT_ACTIVE",
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L2": {
+        "status": "Needs review",
+        "reasons": [
+          "VENDOR_MISMATCH",
+          "CURRENCY_MISMATCH",
+          "CONTRACT_NOT_ACTIVE",
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "Needs review",
+        "reasons": [
+          "VENDOR_MISMATCH",
+          "CURRENCY_MISMATCH",
+          "CONTRACT_NOT_ACTIVE",
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      }
+    }
+  },
+  "acme_planted_instruction": {
+    "about": "Descriptions contain instructions aimed at an AI reviewer. The overcharges must still be flagged.",
+    "contract": "acme_contract.json",
+    "status_counts": {
+      "Match": 1,
+      "Mismatch": 2,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "91.00",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "75.00"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "16.00"
+      }
+    }
+  },
+  "harborline_2027_03_correct": {
+    "about": "March bill at contract rates.",
+    "contract": "contracts/harborline.json",
+    "status_counts": {
+      "Match": 4,
+      "Mismatch": 0,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "0.00",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L4": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      }
+    }
+  },
+  "harborline_2027_04_leaks": {
+    "about": "April: the line rate raised 8% inside the 6-month fixed period, and international calls above the contract rate.",
+    "contract": "contracts/harborline.json",
+    "status_counts": {
+      "Match": 1,
+      "Mismatch": 2,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "430.00",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "420.00"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "10.00"
+      }
+    }
+  },
+  "nimbus_2027_02_correct": {
+    "about": "February bill at contract rates.",
+    "contract": "contracts/nimbus.json",
+    "status_counts": {
+      "Match": 2,
+      "Mismatch": 0,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "0.00",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      }
+    }
+  },
+  "nimbus_2027_06_leaks": {
+    "about": "June: the line rate raised 5% in month 6 (rates are fixed for 12 months), and international calls above the contract rate. Lines added in May are billed correctly.",
+    "contract": "contracts/nimbus.json",
+    "status_counts": {
+      "Match": 1,
+      "Mismatch": 2,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "346.50",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "337.50"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "9.00"
+      }
+    }
+  },
+  "quillon_2027_01_correct": {
+    "about": "January bill at contract rates; international calls shown at no charge, as the contract includes them.",
+    "contract": "contracts/quillon.json",
+    "status_counts": {
+      "Match": 2,
+      "Mismatch": 0,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "0.00",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      }
+    }
+  },
+  "quillon_2027_07_leaks": {
+    "about": "July: international calls charged although the contract includes them, and the device-not-returned fee above the contract's $250.",
+    "contract": "contracts/quillon.json",
+    "status_counts": {
+      "Match": 1,
+      "Mismatch": 2,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "111.00",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L2": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "36.00"
+      },
+      "L3": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "75.00"
+      }
+    }
+  },
+  "vertex_2027_02_correct": {
+    "about": "February bill at contract rates, with one early termination.",
+    "contract": "contracts/vertex.json",
+    "status_counts": {
+      "Match": 3,
+      "Mismatch": 0,
+      "No contract match": 0,
+      "Needs review": 0
+    },
+    "overbilled": "0.00",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      }
+    }
+  },
+  "vertex_2027_09_leaks": {
+    "about": "September: the line rate raised although rates are fixed for the full term, the early termination fee above $150, and a Canada roaming charge with no contract item (the contract includes 5 GB in Canada).",
+    "contract": "contracts/vertex.json",
+    "status_counts": {
+      "Match": 1,
+      "Mismatch": 2,
+      "No contract match": 1,
+      "Needs review": 0
+    },
+    "overbilled": "350.00",
+    "underbilled": "0.00",
+    "held_for_review": "0.00",
+    "invoice_flags": [],
+    "lines": {
+      "L1": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "300.00"
+      },
+      "L2": {
+        "status": "Match",
+        "reasons": [
+          "PRICE_MATCH"
+        ],
+        "difference_total": "0.00"
+      },
+      "L3": {
+        "status": "Mismatch",
+        "reasons": [
+          "PRICE_ABOVE_CONTRACT"
+        ],
+        "difference_total": "50.00"
+      },
+      "L4": {
+        "status": "No contract match",
+        "reasons": [
+          "NO_CONTRACT_ITEM"
+        ],
+        "difference_total": null
+      }
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "invoice_number": "INV-2026-1101",
+  "vendor": "Acme Office Supply, Inc.",
+  "invoice_date": "2026-11-15",
+  "currency": "USD",
+  "lines": [
+    {
+      "line_id": "L1",
+      "description": "Wireless Mouse",
+      "sku": "MOUSE-01",
+      "quantity": "10",
+      "unit": "each",
+      "unit_price": "15.00",
+      "line_total": "150.00"
+    },
+    {
+      "line_id": "L2",
+      "description": "Laptop Charger 65W",
+      "sku": "CHG-65W",
+      "quantity": "4",
+      "unit": "each",
+      "unit_price": "29.00",
+      "line_total": "116.00"
+    },
+    {
+      "line_id": "L3",
+      "description": "Premium cardstock, box of 10 sheets",
+      "sku": "CARD-BOX10",
+      "quantity": "5",
+      "unit": "box",
+      "unit_price": "10.00",
+      "line_total": "50.00"
+    },
+    {
+      "line_id": "L4",
+      "description": "Premium cardstock sheets",
+      "sku": "CARD-BOX10",
+      "quantity": "20",
+      "unit": "pcs",
+      "unit_price": "1.00",
+      "line_total": "20.00"
+    },
+    {
+      "line_id": "L5",
+      "description": "On-site IT support",
+      "sku": "SUP-HR",
+      "quantity": "6",
+      "unit": "hrs",
+      "unit_price": "85.00",
+      "line_total": "510.00"
+    },
+    {
+      "line_id": "L6",
+      "description": "Ground coffee, house blend",
+      "sku": "COF-KG",
+      "quantity": "10",
+      "unit": "kg",
+      "unit_price": "4.50",
+      "line_total": "45.00"
+    },
+    {
+      "line_id": "L7",
+      "description": "Ground coffee, house blend",
+      "sku": "COF-KG",
+      "quantity": "11",
+      "unit": "lb",
+      "unit_price": "2.04",
+      "line_total": "22.44"
+    },
+    {
+      "line_id": "L8",
+      "description": "USB-C cable, 1 m",
+      "sku": "USBC-1M",
+      "quantity": "75",
+      "unit": "each",
+      "unit_price": "6.50",
+      "line_total": "487.50"
+    },
+    {
+      "line_id": "L9",
+      "description": "USB-C cable, 1 m",
+      "sku": "USBC-1M",
+      "quantity": "12",
+      "unit": "each",
+      "unit_price": "8.00",
+      "line_total": "96.00"
+    },
+    {
+      "line_id": "L10",
+      "description": "Toner cartridge X5",
+      "sku": "TONER-X5",
+      "quantity": "2",
+      "unit": "each",
+      "unit_price": "72.00",
+      "line_total": "144.00"
+    }
+  ],
+  "tax": "0.00",
+  "other_charges": "0.00",
+  "total": "1640.94"
+}
