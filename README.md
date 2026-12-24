@@ -14,7 +14,7 @@ All three use OpenAI's models. Embeddings come from `text-embedding-3-small` in 
 
 ```
 vector-database/
-├── docs/                    Sample document for rag-app: the 2010 State of the Union address (.txt)
+├── docs/                    Sample document for rag-app: a fictional accounts-payable invoice review policy (.txt)
 ├── embeddings-app/
 │   ├── embed.py             The whole app
 │   └── tests/
@@ -58,7 +58,7 @@ cp .env.example .env                # then add your API keys to .env
 Then follow that app's README:
 
 - **embeddings-app:** `python embed.py "The quick brown fox"`
-- **rag-app:** `python rag.py "What did the President say about jobs?"`
+- **rag-app:** `python rag.py "When must overbilled amounts be disputed?"`
 - **Fin_leakage_find_Agent:** `python -m app.cli ingest`, then `python -m app.cli ask --carrier nimbus "What is the early termination fee?"` or `python -m streamlit run app/streamlit_app.py`. `python -m app.cli verify` checks whether an ingest would change anything, without uploading. For Part 2, `python -m app.cli check` checks an invoice against its contract. See [Example runs](Fin_leakage_find_Agent/README.md#example-runs) for real questions and their output.
 
 Keep keys in `.env`, which git ignores. Never put real keys in `.env.example`, because that file is committed.

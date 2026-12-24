@@ -1,6 +1,6 @@
 # RAG app (LangChain + FAISS + OpenAI)
 
-Ask questions about the `.txt` files in `../docs` (currently Obama's 2010 State of the Union address).
+Ask questions about the `.txt` files in `../docs` (currently a fictional accounts-payable invoice review policy, `ap_invoice_review_policy.txt`).
 
 ```
 docs/*.txt ─► split (500 chars) ─► embed (text-embedding-3-small) ─► FAISS index (faiss_index/)
@@ -20,7 +20,7 @@ cp .env.example .env        # then put your OpenAI API key in .env
 ## Usage
 
 ```bash
-python rag.py "What did the President propose for small businesses?"
+python rag.py "When must overbilled amounts be disputed?"
 python rag.py                              # interactive mode; empty line quits
 python rag.py "..." --k 6                  # retrieve 6 chunks (default 4)
 python rag.py "..." --model gpt-6.2-astra  # stronger, more expensive model
@@ -41,7 +41,7 @@ The first run embeds all chunks and saves the index to `faiss_index/`. Later run
 | `chunk_overlap` | 50 characters |
 | `separators` | `["\n", ". ", " ", ""]` |
 
-The document has one paragraph per line, so `\n` is tried first and short paragraphs stay whole. Paragraphs longer than 500 characters (up to 1,183 in this file) fall back to sentence breaks, then spaces, so no chunk goes over 500. On the current document this gives 122 chunks of 43–499 characters (average 336).
+The document has one paragraph per line, so `\n` is tried first and short paragraphs stay whole. Paragraphs longer than 500 characters (up to 622 in this file) fall back to sentence breaks, then spaces, so no chunk goes over 500. On the current document this gives 12 chunks of 124–497 characters (average 326).
 
 ## Notes
 

@@ -6,7 +6,7 @@ OpenAI -> store in a FAISS index -> for each question, retrieve the closest
 chunks and have an OpenAI chat model answer from them.
 
 Usage:
-    python rag.py "What did the President say about jobs?"
+    python rag.py "When must overbilled amounts be disputed?"
     python rag.py                       # interactive mode
     python rag.py "..." --k 6           # retrieve 6 chunks instead of 4
     python rag.py "..." --model gpt-6.2-astra

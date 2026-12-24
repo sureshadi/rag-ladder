@@ -28,7 +28,7 @@ class ChunkingTests(unittest.TestCase):
         cls.chunks = rag.split_documents(cls.documents)
 
     def test_loads_the_docs_folder(self):
-        self.assertEqual([d.metadata["source"] for d in self.documents], ["sotu_address_obama.txt"])
+        self.assertEqual([d.metadata["source"] for d in self.documents], ["ap_invoice_review_policy.txt"])
 
     def test_no_chunk_exceeds_500_characters(self):
         self.assertTrue(self.chunks)
@@ -57,7 +57,7 @@ class ChunkingTests(unittest.TestCase):
 
     def test_chunks_are_numbered_and_keep_source(self):
         self.assertEqual([c.metadata["chunk"] for c in self.chunks], list(range(1, len(self.chunks) + 1)))
-        self.assertTrue(all(c.metadata["source"] == "sotu_address_obama.txt" for c in self.chunks))
+        self.assertTrue(all(c.metadata["source"] == "ap_invoice_review_policy.txt" for c in self.chunks))
 
     def test_chunk_report(self):
         report = rag.format_chunk_report(self.chunks)
@@ -124,30 +124,30 @@ class IndexTests(unittest.TestCase):
 class AnswerTests(unittest.TestCase):
     def setUp(self):
         chunks = [
-            rag.Document(page_content="Jobs must be our number one focus in 2010.", metadata={"source": "s.txt", "chunk": 1}),
-            rag.Document(page_content="We will double our exports over the next five years.", metadata={"source": "s.txt", "chunk": 2}),
-            rag.Document(page_content="Health insurance reform remains unfinished.", metadata={"source": "s.txt", "chunk": 3}),
+            rag.Document(page_content="Invoices are paid within 30 days of the invoice date.", metadata={"source": "s.txt", "chunk": 1}),
+            rag.Document(page_content="Overbilled amounts are disputed in writing within 60 days.", metadata={"source": "s.txt", "chunk": 2}),
+            rag.Document(page_content="Lines with no contract item are listed as not in contract.", metadata={"source": "s.txt", "chunk": 3}),
         ]
         self.store = rag.FAISS.from_documents(chunks, DeterministicFakeEmbedding(size=32))
         # A mock chat model, so the test can inspect the exact prompt sent.
         self.llm = mock.Mock()
-        self.llm.invoke.return_value = SimpleNamespace(content="Jobs are the top focus [1].")
+        self.llm.invoke.return_value = SimpleNamespace(content="Invoices are paid within 30 days [1].")
 
     def test_prompt_contains_question_and_retrieved_chunks(self):
-        answer = rag.answer_question(self.store, self.llm, "What is the focus?", k=2)
-        self.assertEqual(answer.text, "Jobs are the top focus [1].")
+        answer = rag.answer_question(self.store, self.llm, "When are invoices paid?", k=2)
+        self.assertEqual(answer.text, "Invoices are paid within 30 days [1].")
         self.assertEqual(len(answer.sources), 2)
 
         system, human = self.llm.invoke.call_args.args[0]
-        self.assertEqual(human.content, "What is the focus?")
+        self.assertEqual(human.content, "When are invoices paid?")
         self.assertIn("using only the numbered context passages", system.content)
         for i, (doc, _) in enumerate(answer.sources, start=1):
             self.assertIn(f"[{i}] {doc.page_content}", system.content)
 
     def test_format_answer_lists_sources(self):
-        answer = rag.answer_question(self.store, self.llm, "What is the focus?", k=3)
+        answer = rag.answer_question(self.store, self.llm, "When are invoices paid?", k=3)
         out = rag.format_answer(answer)
-        self.assertTrue(out.startswith("Jobs are the top focus [1]."))
+        self.assertTrue(out.startswith("Invoices are paid within 30 days [1]."))
         self.assertIn("Sources:", out)
         self.assertEqual(out.count("s.txt chunk"), 3)
         self.assertIn("distance", out)
