@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
+
+# A fictional accounts-payable policy: a long non-contract document, chunked by size.
+POLICY = Path(__file__).resolve().parent / "fixtures" / "ap_invoice_review_policy.md"
 
 
 class FakeMatch:

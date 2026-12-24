@@ -1,11 +1,11 @@
-"""Tests for section-based contract chunking, run against the four real PDFs in ../vector-database/docs."""
+"""Tests for section-based contract chunking, run against the four real PDFs in data/contracts."""
 
 import unittest
 from unittest import mock
 
 from ingestion import ask_contracts, chunk_contracts, clean_contracts, read_contracts, vector_store
 from ingestion.ingest_contracts import ingest_file, remove_file
-from tests.fakes import FakeIndex, make_pdf
+from tests.fakes import POLICY, FakeIndex, make_pdf
 
 # file -> (carrier, full carrier name used in the context line, agreement number)
 CONTRACTS = {
@@ -192,10 +192,10 @@ class IntegrationTests(unittest.TestCase):
         self.assertNotIn("section_number", records[0])
         self.assertEqual(records[0]["file"], "report.pdf")
 
-    def test_speech_still_uses_500_character_chunks(self):
-        path = read_contracts.DOCS_DIR / "sotu_address_obama.txt"
+    def test_other_documents_still_use_500_character_chunks(self):
+        path = POLICY
         records = chunk_contracts.chunk_file(path.name, path.read_bytes())
-        self.assertEqual(len(records), 122)
+        self.assertEqual(len(records), 13)
         self.assertEqual((records[0]["_id"], records[0]["file"]), (f"{path.name}#1", path.name))
 
     def test_search_returns_section_citation(self):

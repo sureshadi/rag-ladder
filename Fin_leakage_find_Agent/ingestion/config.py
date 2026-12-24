@@ -26,7 +26,7 @@ DEFAULTS = {
     "PINECONE_INDEX": "rag-docs",
     "PINECONE_NAMESPACE": "__default__",
     "INVOICE_ITEMS_NAMESPACE": "contract-items",  # contract line items for invoice matching
-    "DOCS_DIR": "../vector-database/docs",  # relative paths are relative to the Fin_leakage_find_Agent folder
+    "DOCS_DIR": "data/contracts",  # contract PDFs; relative paths are relative to the Fin_leakage_find_Agent folder
 }
 
 MAX_TOP_K = 10  # the chatbot's "Chunks to retrieve" slider goes up to 10

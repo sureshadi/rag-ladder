@@ -15,11 +15,11 @@ from tests.fakes import FakeIndex
 
 def make_store():
     kb = vector_store.Store(FakeIndex())
-    ingest_file(kb, "speech.txt", b"Jobs must be our number one focus in 2010.\nWe will double our exports over five years.")
+    ingest_file(kb, "payment_terms.txt", b"Invoices are due within 30 days of the invoice date.\nDisputes must be raised in writing within 60 days.")
     return kb
 
 
-def mock_llm(text="Jobs come first [1]."):
+def mock_llm(text="Payment is due in 30 days [1]."):
     llm = mock.Mock()
     llm.invoke.return_value = SimpleNamespace(content=text)
     return llm
@@ -28,19 +28,19 @@ def mock_llm(text="Jobs come first [1]."):
 class AnswerTests(unittest.TestCase):
     def test_prompt_has_context_and_question(self):
         llm = mock_llm()
-        answer = ask_contracts.answer_question(make_store(), llm, "What is the number one focus?", k=2)
-        self.assertEqual(answer.text, "Jobs come first [1].")
+        answer = ask_contracts.answer_question(make_store(), llm, "When are invoices due?", k=2)
+        self.assertEqual(answer.text, "Payment is due in 30 days [1].")
         messages = llm.invoke.call_args.args[0]
         self.assertIn("using only the numbered context passages", messages[0].content)
-        self.assertIn("[1] Jobs must be our number one focus", messages[0].content)
-        self.assertEqual(messages[-1].content, "What is the number one focus?")
+        self.assertIn("[1] Invoices are due within 30 days", messages[0].content)
+        self.assertEqual(messages[-1].content, "When are invoices due?")
 
     def test_history_is_included_and_capped(self):
         history = []
         for i in range(5):
             history += [{"role": "user", "content": f"q{i}"}, {"role": "assistant", "content": f"a{i}"}]
         llm = mock_llm()
-        ask_contracts.answer_question(make_store(), llm, "and exports?", history=history)
+        ask_contracts.answer_question(make_store(), llm, "and disputes?", history=history)
         middle = [m.content for m in llm.invoke.call_args.args[0][1:-1]]
         self.assertEqual(middle, ["q2", "a2", "q3", "a3", "q4", "a4"])  # last 3 turns only
 
@@ -72,11 +72,11 @@ class AnswerTests(unittest.TestCase):
                       llm.invoke.call_args.args[0][0].content)
 
     def test_history_turns_records_question_answer_carrier_and_sources(self):
-        answer = ask_contracts.answer_question(make_store(), mock_llm(), "What is the number one focus?", k=1)
+        answer = ask_contracts.answer_question(make_store(), mock_llm(), "When are invoices due?", k=1)
         user, assistant = ask_contracts.history_turns(answer, "Nimbus")
-        self.assertEqual(user, {"role": "user", "content": "What is the number one focus?", "carrier": "Nimbus"})
-        self.assertEqual(assistant["content"], "Jobs come first [1].")
-        self.assertEqual(assistant["sources"], [{"where": "speech.txt, chunk 1"}])
+        self.assertEqual(user, {"role": "user", "content": "When are invoices due?", "carrier": "Nimbus"})
+        self.assertEqual(assistant["content"], "Payment is due in 30 days [1].")
+        self.assertEqual(assistant["sources"], [{"where": "payment_terms.txt, chunk 1"}])
 
     def test_no_matches_still_answers(self):
         llm = mock_llm("I could not find that in the documents.")
@@ -86,9 +86,9 @@ class AnswerTests(unittest.TestCase):
         self.assertIn("(none", ask_contracts.format_answer(answer))
 
     def test_format_answer_lists_sources(self):
-        answer = ask_contracts.answer_question(make_store(), mock_llm(), "number one focus", k=1)
+        answer = ask_contracts.answer_question(make_store(), mock_llm(), "when are invoices due", k=1)
         out = ask_contracts.format_answer(answer)
-        self.assertIn("[1] speech.txt, chunk 1 (score", out)
+        self.assertIn("[1] payment_terms.txt, chunk 1 (score", out)
 
     def test_describe_source_with_page(self):
         m = vector_store.Match(id="r.pdf#3", score=0.5, text="t", file="r.pdf", chunk=3, page=2)
@@ -109,19 +109,19 @@ class CliTests(unittest.TestCase):
         kb = vector_store.Store(FakeIndex())
         code, out, _ = self.run_cli(["ingest"], kb)
         self.assertEqual(code, 0)
-        self.assertIn("sotu_address_obama.txt:", out)
+        self.assertIn("Nimbus_Wireless_Acme_Agreement.pdf:", out)
         code, out, _ = self.run_cli(["list"], kb)
-        self.assertRegex(out, r"\d+ chunks  sotu_address_obama.txt")
+        self.assertRegex(out, r"10 chunks  Nimbus_Wireless_Acme_Agreement.pdf")
 
     def test_ask(self):
-        code, out, _ = self.run_cli(["ask", "number", "one", "focus?"], make_store())
+        code, out, _ = self.run_cli(["ask", "when", "are", "invoices", "due?"], make_store())
         self.assertEqual(code, 0)
-        self.assertIn("Jobs come first [1].", out)
+        self.assertIn("Payment is due in 30 days [1].", out)
         self.assertIn("Sources:", out)
 
     def test_delete(self):
         kb = make_store()
-        code, out, _ = self.run_cli(["delete", "speech.txt"], kb)
+        code, out, _ = self.run_cli(["delete", "payment_terms.txt"], kb)
         self.assertEqual(code, 0)
         self.assertEqual(kb.list_sources(), {})
 

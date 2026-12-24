@@ -12,18 +12,17 @@ from ingestion import config
 from app import cli
 from ingestion import read_contracts, vector_store
 from ingestion.ingest_contracts import ingest_file
-from tests.fakes import FakeIndex
+from tests.fakes import POLICY, FakeIndex
 
 NIMBUS = "Nimbus_Wireless_Acme_Agreement.pdf"
-SPEECH = "sotu_address_obama.txt"
 
 
 class VerifyTests(unittest.TestCase):
     def setUp(self):
         self.index = FakeIndex()
         self.kb = vector_store.Store(self.index)
-        for name in (NIMBUS, SPEECH):
-            ingest_file(self.kb, name, (read_contracts.DOCS_DIR / name).read_bytes())
+        for path in (read_contracts.DOCS_DIR / NIMBUS, POLICY):
+            ingest_file(self.kb, path.name, path.read_bytes())
         self.uploads_before = list(self.index.documents.upsert_sizes)
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
@@ -41,10 +40,10 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(self.index.documents.deleted_ids, [])
 
     def test_unchanged_files_match(self):
-        code, out = self.run_verify([read_contracts.DOCS_DIR / NIMBUS, read_contracts.DOCS_DIR / SPEECH])
+        code, out = self.run_verify([read_contracts.DOCS_DIR / NIMBUS, POLICY])
         self.assertEqual(code, 0)
         self.assertIn(f"OK        {NIMBUS}: 10 chunks, same IDs as in the vector DB", out)
-        self.assertIn(f"OK        {SPEECH}: 122 chunks", out)
+        self.assertIn(f"OK        {POLICY.name}: 13 chunks", out)
         self.assertIn("2 of 2 files match the vector DB.", out)
         self.assert_nothing_written()
 

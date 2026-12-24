@@ -14,8 +14,7 @@ All three use OpenAI's models. Embeddings come from `text-embedding-3-small` in 
 
 ```
 vector-database/
-├── docs/                    Sample documents: the 2010 State of the Union address (.txt)
-│                            and four fictional carrier agreements with Acme (.pdf)
+├── docs/                    Sample document for rag-app: the 2010 State of the Union address (.txt)
 ├── embeddings-app/
 │   ├── embed.py             The whole app
 │   └── tests/
@@ -78,7 +77,7 @@ Besides the API keys, Fin_leakage_find_Agent reads these settings from its `.env
 | | `CHUNK_OVERLAP` (must be smaller than `CHUNK_SIZE`) | `50` |
 | Pinecone | `PINECONE_INDEX` | `rag-docs` |
 | | `PINECONE_NAMESPACE` | `__default__` |
-| Docs folder | `DOCS_DIR` (default for `ingest`, `verify` and "Load sample docs") | `../vector-database/docs` |
+| Docs folder | `DOCS_DIR` (default for `ingest`, `verify` and "Load sample docs") | `data/contracts` |
 
 - **Re-ingest after changing chunking.** The new sizes apply only to files uploaded afterwards; `python -m app.cli verify` shows which stored files differ. Contracts are always one chunk per section.
 - **The command line and chatbot still override.** `--k`, `--model` and the sidebar controls beat the `.env` defaults, and a variable set in the shell beats `.env`.
@@ -133,15 +132,15 @@ Every section chunk stores this metadata, under a deterministic ID built from th
 
 Citations then read like *Vertex, Agreement VM-EA-27-1093, Section 5. Billing and Payment, pages 1–2*.
 
-**Carrier filter:** `python -m app.cli ask --carrier nimbus "…"`, or the Carrier dropdown in the chatbot, searches only that carrier's contract. It's applied as a Pinecone metadata filter on `carrier`. Documents without a carrier, such as the speech, are left out while a carrier is selected.
+**Carrier filter:** `python -m app.cli ask --carrier nimbus "…"`, or the Carrier dropdown in the chatbot, searches only that carrier's contract. It's applied as a Pinecone metadata filter on `carrier`. Documents without a carrier, such as uploaded notes, are left out while a carrier is selected.
 
 ## Checking what an ingest would change
 
-Chunk IDs are deterministic (`nimbus-s06`, `sotu_address_obama.txt#42`), so re-ingesting an unchanged file overwrites the same chunks and the chunk count stays the same. To confirm this without uploading anything, run:
+Chunk IDs are deterministic (`nimbus-s06`, `notes.txt#3`), so re-ingesting an unchanged file overwrites the same chunks and the chunk count stays the same. To confirm this without uploading anything, run:
 
 ```bash
 cd Fin_leakage_find_Agent
-.venv/bin/python -m app.cli verify                 # every file in ../vector-database/docs
+.venv/bin/python -m app.cli verify                 # every contract PDF in data/contracts
 .venv/bin/python -m app.cli verify notes.md a.pdf  # specific files or folders
 ```
 

@@ -7,13 +7,13 @@ from unittest import mock
 from ingestion import config
 from ingestion import chunk_contracts, read_contracts, vector_store
 from ingestion.ingest_contracts import ingest_file, remove_file
-from tests.fakes import FakeIndex, make_pdf
+from tests.fakes import POLICY, FakeIndex, make_pdf
 
 
 class ChunkingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.path = read_contracts.DOCS_DIR / "sotu_address_obama.txt"
+        cls.path = POLICY
         cls.records = chunk_contracts.chunk_file(cls.path.name, cls.path.read_bytes())
 
     def test_chunks_are_at_most_500_characters(self):
@@ -31,8 +31,8 @@ class ChunkingTests(unittest.TestCase):
 
     def test_record_shape_and_ids(self):
         first = self.records[0]
-        self.assertEqual(first["_id"], "sotu_address_obama.txt#1")
-        self.assertEqual(first["file"], "sotu_address_obama.txt")
+        self.assertEqual(first["_id"], "ap_invoice_review_policy.md#1")
+        self.assertEqual(first["file"], "ap_invoice_review_policy.md")
         self.assertEqual(first["chunk"], 1)
         self.assertNotIn("page", first)
         self.assertEqual(len({r["_id"] for r in self.records}), len(self.records))
@@ -174,7 +174,7 @@ class EnsureIndexTests(unittest.TestCase):
 
     def test_find_files(self):
         files = read_contracts.find_files([read_contracts.DOCS_DIR])
-        self.assertIn("sotu_address_obama.txt", [f.name for f in files])
+        self.assertEqual(sorted(f.suffix for f in files), [".pdf"] * 4)  # the JSON price lists are skipped
         with self.assertRaisesRegex(ValueError, "does not exist"):
             read_contracts.find_files([read_contracts.DOCS_DIR / "missing.txt"])
 

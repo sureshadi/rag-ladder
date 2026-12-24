@@ -20,9 +20,9 @@ class ChatbotTests(unittest.TestCase):
     def setUp(self):
         st.cache_resource.clear()
         self.kb = vector_store.Store(FakeIndex())
-        ingest_file(self.kb, "speech.txt", b"Jobs must be our number one focus in 2010.")
+        ingest_file(self.kb, "payment_terms.txt", b"Invoices are due within 30 days of the invoice date.")
         self.llm = mock.Mock()
-        self.llm.invoke.return_value = SimpleNamespace(content="Jobs come first [1].")
+        self.llm.invoke.return_value = SimpleNamespace(content="Payment is due in 30 days [1].")
         patches = [
             mock.patch.object(config, "missing_keys", return_value=[]),
             mock.patch.object(vector_store, "connect", return_value=self.kb),
@@ -40,19 +40,19 @@ class ChatbotTests(unittest.TestCase):
     def test_lists_indexed_files(self):
         at = AppTest.from_file(APP).run()
         self.assertFalse(at.exception)
-        self.assertTrue(any("speech.txt" in m.value for m in at.sidebar.markdown))
+        self.assertTrue(any("payment_terms.txt" in m.value for m in at.sidebar.markdown))
 
     def test_question_gets_answer_with_sources(self):
         at = AppTest.from_file(APP).run()
-        at.chat_input[0].set_value("What is the number one focus?").run()
+        at.chat_input[0].set_value("When are invoices due?").run()
         self.assertFalse(at.exception)
-        self.assertEqual(at.session_state.messages[-1]["content"], "Jobs come first [1].")
-        self.assertEqual(at.session_state.messages[-1]["sources"][0]["where"], "speech.txt, chunk 1")
-        self.assertIn("Jobs come first [1].", [m.value for m in at.markdown])
+        self.assertEqual(at.session_state.messages[-1]["content"], "Payment is due in 30 days [1].")
+        self.assertEqual(at.session_state.messages[-1]["sources"][0]["where"], "payment_terms.txt, chunk 1")
+        self.assertIn("Payment is due in 30 days [1].", [m.value for m in at.markdown])
 
     def test_delete_button_removes_file(self):
         at = AppTest.from_file(APP).run()
-        at.sidebar.button(key="delete-speech.txt").click().run()
+        at.sidebar.button(key="delete-payment_terms.txt").click().run()
         self.assertEqual(self.kb.list_sources(), {})
 
 

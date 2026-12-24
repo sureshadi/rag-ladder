@@ -2,8 +2,8 @@
 
 Eighteen fictional invoices for testing Fin_leakage_find_Agent, each aimed at one kind of situation.
 Seven are against the Acme office-supply contract (`../examples/acme/acme_contract.json`); eleven are monthly
-phone bills against the four carrier agreements in `../../../vector-database/docs`, whose price
-lists are in `../contracts/` (typed in from the PDFs).
+phone bills against the four carrier agreements in `../contracts/`: each agreement's PDF and its price
+list (typed in from the PDF) sit side by side.
 
 For each invoice:
 

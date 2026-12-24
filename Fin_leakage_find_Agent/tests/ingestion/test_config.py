@@ -21,7 +21,7 @@ class DefaultTests(unittest.TestCase):
         self.assertEqual((s["chunk_size"], s["chunk_overlap"]), (500, 50))
         self.assertEqual((s["index_name"], s["namespace"]), ("rag-docs", "__default__"))
         self.assertEqual(s["items_namespace"], "contract-items")
-        self.assertEqual(s["docs_dir"], (config.PROJECT_DIR.parent / "vector-database" / "docs").resolve())
+        self.assertEqual(s["docs_dir"], (config.PROJECT_DIR / "data" / "contracts").resolve())
 
     def test_blank_values_fall_back_to_defaults(self):
         self.assertEqual(config.read({"CHUNK_SIZE": "  ", "OPENAI_MODEL": ""})["chunk_size"], 500)

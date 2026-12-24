@@ -12,13 +12,13 @@ Also installed as the `fin-leakage` command (which does not work while the folde
     python -m app.cli check data/examples/acme/acme_invoice.pdf --contract data/examples/acme/acme_contract.pdf   # PDFs are read by OpenAI
     python -m app.cli extract data/examples/acme/acme_invoice.pdf --kind invoice -o invoice.json    # save what was read, to review
 
-    python -m app.cli ingest                 # chunk and upload ../vector-database/docs
+    python -m app.cli ingest                 # chunk and upload the contract PDFs in data/contracts
     python -m app.cli ingest notes.md a.pdf  # upload specific files or folders
-    python -m app.cli ask "What did the President say about jobs?"
+    python -m app.cli ask "When is payment due?"
     python -m app.cli ask                    # interactive mode
     python -m app.cli ask --carrier nimbus "What is the early termination fee?"
     python -m app.cli verify                 # would ingest change anything? (uploads nothing)
-    python -m app.cli list                   # files stored in Pinecone
+    python -m app.cli list                   # files stored in the vector database
     python -m app.cli delete notes.md        # remove a file's chunks
 """
 

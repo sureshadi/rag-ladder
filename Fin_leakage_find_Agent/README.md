@@ -39,7 +39,7 @@ Besides the two keys, these settings can be changed in `.env` without touching t
 | `PINECONE_INDEX` | `rag-docs` | Vector database index; a new name creates a new, empty index |
 | `PINECONE_NAMESPACE` | `__default__` | Namespace inside the index for contract chunks, to keep separate sets of documents |
 | `INVOICE_ITEMS_NAMESPACE` | `contract-items` | Namespace for contract line items used to match invoice lines (Part 2); must differ from `PINECONE_NAMESPACE` |
-| `DOCS_DIR` | `../vector-database/docs` | Default folder for `ingest`, `verify` and "Load sample docs"; relative to this folder |
+| `DOCS_DIR` | `data/contracts` | Default folder for `ingest`, `verify` and "Load sample docs": the four contract PDFs (the JSON price lists there are skipped); relative to this folder |
 
 - **Re-ingest after changing chunking.** `CHUNK_SIZE` and `CHUNK_OVERLAP` only affect files uploaded afterwards; `verify` shows which stored files differ. Contracts are always one chunk per section.
 - **Shell variables win.** A variable already set in the shell overrides `.env`.
@@ -54,7 +54,7 @@ Fin_leakage_find_Agent/
 ├── tools/          Part 2: invoice price checking, the building blocks the agent's tools call
 ├── app/            How to run it: cli.py (command line) and streamlit_app.py (chatbot)
 ├── tests/          ingestion/ and tools/, one folder per part; fakes.py is an in-memory vector database
-├── data/           examples/acme/, contracts/ (carrier price lists), invoices/ (18 samples with expected results)
+├── data/           examples/acme/, contracts/ (carrier agreement PDFs and their price lists), invoices/ (18 samples with expected results)
 ├── docs/           design.md (design and implementation), images/ (screenshots)
 ├── scripts/        make_sample_pdfs.py builds the sample PDFs from their JSON
 ├── pyproject.toml  Package definition, dependencies and the fin-leakage command
@@ -108,9 +108,9 @@ Contract chunks start with a context line such as `Nimbus Wireless – Section 6
 ### Run it
 
 ```bash
-python -m app.cli ingest                     # upload ../vector-database/docs
+python -m app.cli ingest                     # upload the contract PDFs in data/contracts
 python -m app.cli ingest notes.md report.pdf # upload specific files or folders
-python -m app.cli ask "What did the President say about jobs?"
+python -m app.cli ask "When is payment due?"
 python -m app.cli ask                        # interactive mode
 python -m app.cli ask --carrier nimbus "What is the early termination fee?"   # one carrier only
 python -m app.cli verify                     # would ingest change any chunks? (uploads nothing)
@@ -118,13 +118,13 @@ python -m app.cli list                       # files stored in the vector databa
 python -m app.cli delete notes.md            # remove a file
 ```
 
-**Verify:** `python -m app.cli verify [files or folders]` (default `../vector-database/docs`) chunks each file locally and compares the chunk IDs with what the vector database stores. Each file is reported as `OK`, `DIFFERS` (with the IDs an ingest would add or remove), `NOT STORED` or `ERROR`. It exits with code 1 if anything differs, needs only `PINECONE_API_KEY`, and never writes to the vector database or calls an embedding model.
+**Verify:** `python -m app.cli verify [files or folders]` (default `data/contracts`) chunks each file locally and compares the chunk IDs with what the vector database stores. Each file is reported as `OK`, `DIFFERS` (with the IDs an ingest would add or remove), `NOT STORED` or `ERROR`. It exits with code 1 if anything differs, needs only `PINECONE_API_KEY`, and never writes to the vector database or calls an embedding model.
 
 **Carrier filter:** `--carrier` (CLI) or the Carrier dropdown (chatbot) restricts the search to chunks whose `carrier` matches, using a metadata filter. Case is ignored in the CLI; an unknown name lists the valid carriers. Non-contract documents are excluded while a carrier is selected.
 
 ### Example runs
 
-These are real runs against the four contracts in `../vector-database/docs`, after `ingest`. The model's wording can differ slightly from run to run; the retrieved sources and scores stay the same. Each source line is shortened by the CLI.
+These are real runs against the four contracts in `data/contracts`, after `ingest`. The model's wording can differ slightly from run to run; the retrieved sources and scores stay the same. Each source line is shortened by the CLI.
 
 #### 1. A question every contract answers
 
@@ -226,7 +226,7 @@ The filter limits the search to chunks whose `carrier` is `Vertex`, so all four 
 python -m streamlit run app/streamlit_app.py     # opens http://localhost:8502
 ```
 
-- **Sidebar:** upload files and click "Add to knowledge base", or load the sample docs from `../vector-database/docs`. See which files are stored and delete them. Pick the model (`gpt-6.2-sol` or the stronger `gpt-6.2-astra`) and how many chunks to retrieve. Optionally pick a carrier to search only that contract (default: All documents).
+- **Sidebar:** upload files and click "Add to knowledge base", or load the four contracts from `data/contracts`. See which files are stored and delete them. Pick the model (`gpt-6.2-sol` or the stronger `gpt-6.2-astra`) and how many chunks to retrieve. Optionally pick a carrier to search only that contract (default: All documents).
 - **Chat:** answers cite the passages they used. Expand "Sources" to see file, page, chunk, score and text. The last 3 exchanges are sent along so follow-up questions make sense. Retrieval uses only the current question, so vague follow-ups ("tell me more") may find weaker passages.
 
 Screenshots of the chatbot running against the four contracts, with the default settings (`gpt-6.2-sol`, 4 chunks). The model's wording can differ slightly from run to run.
