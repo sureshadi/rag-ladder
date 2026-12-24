@@ -18,10 +18,9 @@ dependencies = [
 ]
 
 [project.scripts]
-fin-leakage = "cli:main"
+fin-leakage = "app.cli:main"
 
 [tool.setuptools]
-# The app's code sits at the top of this folder: two modules and three packages.
-# tests/, scripts/ and data/ are not installed; they use the code from this folder.
-py-modules = ["config", "cli"]
+# The app's code: three packages. tests/, scripts/ and data/ are not installed;
+# they use the code from this folder.
 packages = ["ingestion", "tools", "app"]

@@ -4,7 +4,7 @@ import os
 import unittest
 from unittest import mock
 
-import config
+from ingestion import config
 from ingestion import chunk_contracts, read_contracts, vector_store
 from ingestion.ingest_contracts import ingest_file, remove_file
 from tests.fakes import FakeIndex, make_pdf
@@ -184,11 +184,11 @@ class EnsureIndexTests(unittest.TestCase):
 
 
 class PathTests(unittest.TestCase):
-    """config.py sits in the app folder; the paths it builds must point to the app folder and the docs."""
+    """ingestion/config.py sits one level down; the paths it builds must point to the app folder and the docs."""
 
     def test_project_dir_is_the_app_folder(self):
         self.assertEqual(config.PROJECT_DIR.name, "Fin_leakage_find_Agent")
-        self.assertTrue((config.PROJECT_DIR / "cli.py").is_file())
+        self.assertTrue((config.PROJECT_DIR / "app" / "cli.py").is_file())
 
     def test_docs_dir_finds_the_contracts(self):
         pdfs = sorted(p.name for p in read_contracts.DOCS_DIR.glob("*.pdf"))

@@ -1,4 +1,4 @@
-"""The sample invoice end to end, invoice-level checks, JSON output and the `cli.py check` command."""
+"""The sample invoice end to end, invoice-level checks, JSON output and the `python -m app.cli check` command."""
 
 import contextlib
 import io
@@ -7,7 +7,7 @@ import unittest
 from decimal import Decimal
 from unittest import mock
 
-import cli
+from app import cli
 from tools import report
 from ingestion import vector_store
 from tools.models import InvoiceReport, LineMatch, MatchMethod, Status
@@ -181,7 +181,7 @@ class MatchedCheckTests(unittest.TestCase):
     def test_check_before_sync_explains_what_to_do(self):
         code, _, err = self.run_cli(["check", str(SAMPLE_INVOICE), "--contract", str(SAMPLE_CONTRACT)])
         self.assertEqual(code, 1)
-        self.assertIn("python cli.py items sync", err)
+        self.assertIn("python -m app.cli items sync", err)
 
 
 if __name__ == "__main__":

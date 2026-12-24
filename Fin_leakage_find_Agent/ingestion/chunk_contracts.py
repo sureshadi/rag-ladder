@@ -28,7 +28,7 @@ from pathlib import Path
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from config import SETTINGS
+from .config import SETTINGS
 
 from .clean_contracts import normalise_newlines, remove_boilerplate, tidy_tables
 from .read_contracts import Line, read_file, read_pdf_lines

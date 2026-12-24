@@ -10,7 +10,7 @@ For each invoice:
 - `<name>.json`: the invoice. `<name>.pdf` is the same invoice as a PDF (made by
   `python scripts/make_sample_pdfs.py`), to test reading PDFs.
 - `<name>.matches.json`: hand-written labels saying which contract item each line is, so
-  `cli.py check ... --matches` runs offline and gives the same result every time.
+  `python -m app.cli check ... --matches` runs offline and gives the same result every time.
 - `expected.json`: the result worked out by hand for every line (status, reason codes, dollar
   difference) and every invoice (counts, overbilled, underbilled, held for review, not in contract, flags).
   `tests/tools/test_sample_invoices.py` checks the engine against it.
@@ -24,7 +24,7 @@ carried over from August, not a charge on this bill.
 Run one:
 
 ```bash
-python cli.py check data/invoices/nimbus_2027_06_leaks.json --contract data/contracts/nimbus.json \
+python -m app.cli check data/invoices/nimbus_2027_06_leaks.json --contract data/contracts/nimbus.json \
     --matches data/invoices/nimbus_2027_06_leaks.matches.json
 ```
 

@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
 """Command line for Fin_leakage_find_Agent: invoice price checks and Pinecone RAG over contracts.
 
-Installed as the `fin-leakage` command; `python cli.py` in the app folder does the same.
+Run from the Fin_leakage_find_Agent folder: python -m app.cli --help
+Also installed as the `fin-leakage` command (which does not work while the folder is in iCloud Drive).
 
-    python cli.py items sync data/examples/acme/acme_contract.json   # upload a contract's items for matching
-    python cli.py check data/examples/acme/acme_invoice.json --contract data/examples/acme/acme_contract.json
-                                         # match lines (SKU, fuzzy, Pinecone + LLM), then check prices
-    python cli.py check ... --matches data/examples/acme/acme_matches.json  # use hand-written matches (no API keys)
-    python cli.py check ... --json       # the full report as JSON
-    python cli.py check data/examples/acme/acme_invoice.pdf --contract data/examples/acme/acme_contract.pdf   # PDFs are read by OpenAI
-    python cli.py extract data/examples/acme/acme_invoice.pdf --kind invoice -o invoice.json    # save what was read, to review
+    python -m app.cli items sync data/examples/acme/acme_contract.json   # upload a contract's items for matching
+    python -m app.cli check data/examples/acme/acme_invoice.json --contract data/examples/acme/acme_contract.json
+                                             # match lines (SKU, fuzzy, Pinecone + LLM), then check prices
+    python -m app.cli check ... --matches data/examples/acme/acme_matches.json  # use hand-written matches (no API keys)
+    python -m app.cli check ... --json       # the full report as JSON
+    python -m app.cli check data/examples/acme/acme_invoice.pdf --contract data/examples/acme/acme_contract.pdf   # PDFs are read by OpenAI
+    python -m app.cli extract data/examples/acme/acme_invoice.pdf --kind invoice -o invoice.json    # save what was read, to review
 
-    python cli.py ingest                 # chunk and upload ../vector-database/docs
-    python cli.py ingest notes.md a.pdf  # upload specific files or folders
-    python cli.py ask "What did the President say about jobs?"
-    python cli.py ask                    # interactive mode
-    python cli.py ask --carrier nimbus "What is the early termination fee?"
-    python cli.py verify                 # would ingest change anything? (uploads nothing)
-    python cli.py list                   # files stored in Pinecone
-    python cli.py delete notes.md        # remove a file's chunks
+    python -m app.cli ingest                 # chunk and upload ../vector-database/docs
+    python -m app.cli ingest notes.md a.pdf  # upload specific files or folders
+    python -m app.cli ask "What did the President say about jobs?"
+    python -m app.cli ask                    # interactive mode
+    python -m app.cli ask --carrier nimbus "What is the early termination fee?"
+    python -m app.cli verify                 # would ingest change anything? (uploads nothing)
+    python -m app.cli list                   # files stored in Pinecone
+    python -m app.cli delete notes.md        # remove a file's chunks
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ import sys
 from pathlib import Path
 
 try:
-    import config
+    from ingestion import config
     from ingestion import ask_contracts
     from ingestion import ingest_contracts, read_contracts
     from ingestion import vector_store
@@ -37,7 +38,7 @@ except ValueError as error:  # config.ConfigError: a setting in .env has a bad v
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
+    parser = argparse.ArgumentParser(prog="python -m app.cli",
         description="Check invoice unit prices against a contract, or ask questions about documents in Pinecone."
     )
     commands = parser.add_subparsers(dest="command", required=True)
@@ -150,7 +151,7 @@ def cmd_verify(kb: vector_store.Store, paths: list[Path]) -> int:
 def cmd_list(kb: vector_store.Store) -> int:
     sources = kb.list_sources()
     if not sources:
-        print("No files stored yet. Run: python cli.py ingest")
+        print("No files stored yet. Run: python -m app.cli ingest")
     for name, count in sources.items():
         print(f"{count:>5} chunks  {name}")
     return 0

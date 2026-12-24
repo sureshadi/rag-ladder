@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass
 from typing import Iterable
 
-from config import SETTINGS, missing_keys
+from .config import SETTINGS, missing_keys
 
 from .chunk_contracts import TEXT_FIELD
 

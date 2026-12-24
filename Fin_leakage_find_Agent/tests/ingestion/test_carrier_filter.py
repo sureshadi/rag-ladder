@@ -10,8 +10,8 @@ from unittest import mock
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-import config
-import cli
+from ingestion import config
+from app import cli
 from ingestion import ask_contracts, read_contracts, vector_store
 from ingestion.ingest_contracts import ingest_file
 from tests.fakes import FakeIndex

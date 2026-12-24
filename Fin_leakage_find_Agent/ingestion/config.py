@@ -11,8 +11,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# This file and .env both live in the Fin_leakage_find_Agent folder.
-PROJECT_DIR = Path(__file__).resolve().parent
+# This file is in Fin_leakage_find_Agent/ingestion/; .env lives in Fin_leakage_find_Agent/.
+PROJECT_DIR = Path(__file__).resolve().parent.parent  # the Fin_leakage_find_Agent folder
 
 REQUIRED_KEYS = ("OPENAI_API_KEY", "PINECONE_API_KEY")
 

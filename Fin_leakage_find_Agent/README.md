@@ -23,7 +23,7 @@ A Pinecone API key comes from https://app.pinecone.io. The index `rag-docs` is c
 
 ### Configuration
 
-Besides the two keys, these settings can be changed in `.env` without touching the code. All are optional; `.env.example` lists them with their defaults, and `config.py` reads them.
+Besides the two keys, these settings can be changed in `.env` without touching the code. All are optional; `.env.example` lists them with their defaults, and `ingestion/config.py` reads them.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -47,9 +47,8 @@ Besides the two keys, these settings can be changed in `.env` without touching t
 
 ```
 Fin_leakage_find_Agent/
-├── config.py                   Settings read from .env, with defaults and checks
-├── cli.py                      The command line (all commands): python cli.py --help
 ├── ingestion/                  Part 1: contract files -> searchable chunks in Pinecone
+│   ├── config.py               Settings read from .env, with defaults and checks
 │   ├── read_contracts.py       1. Read: find files, get text out of .txt, .md and .pdf
 │   ├── clean_contracts.py      2. Clean: drop page boilerplate and blank lines, tidy tables
 │   ├── chunk_contracts.py      3. Chunk: one chunk per numbered contract section, else 500-character chunks
@@ -66,11 +65,12 @@ Fin_leakage_find_Agent/
 │   ├── explain.py              Plain-English explanations
 │   ├── report.py               Totals, flags, text and JSON output
 │   └── money.py                Rounding and formatting
-├── app/streamlit_app.py        Streamlit chatbot
+├── app/                        How to run it
+│   ├── cli.py                  The command line (all commands): python -m app.cli --help
+│   └── streamlit_app.py        Streamlit chatbot
 ├── tests/
-│   ├── ingestion/              One test file per ingestion module, plus chatbot, CLI and carrier-filter tests
+│   ├── ingestion/              One test file per ingestion module (and config), plus chatbot, CLI and carrier-filter tests
 │   ├── tools/                  Invoice checking tests (helpers.py builds contracts, lines, matches)
-│   ├── test_config.py
 │   └── fakes.py                In-memory fake Pinecone index, and a tiny PDF builder
 ├── data/
 │   ├── examples/acme/          The 10-line example invoice and contract from the design doc
@@ -84,7 +84,7 @@ Fin_leakage_find_Agent/
 └── requirements.txt            "-e .": installs this folder's code in editable mode
 ```
 
-`pip install -r requirements.txt` installs `config`, `cli`, `ingestion`, `tools` and `app` in editable mode, with a `fin-leakage` command that does the same as `python cli.py`. Run every command from this folder: `cli.py`, the chatbot (started with `python -m streamlit`) and the tests then find the code directly, even if the editable install isn't active. That matters when this folder is in iCloud Drive (as under `~/Documents`): iCloud hides `.venv`, Python then skips the editable install, and the `fin-leakage` command can't find the code. `python cli.py` works either way.
+`pip install -r requirements.txt` installs `ingestion`, `tools` and `app` in editable mode, with a `fin-leakage` command that does the same as `python -m app.cli`. Run every command from this folder: the command line (`python -m app.cli`), the chatbot (started with `python -m streamlit`) and the tests then find the code directly, even if the editable install isn't active. That matters when this folder is in iCloud Drive (as under `~/Documents`): iCloud hides `.venv`, Python then skips the editable install, and the `fin-leakage` command can't find the code. `python -m app.cli` works either way.
 
 ## Example runs
 
@@ -93,7 +93,7 @@ These are real runs against the four contracts in `../vector-database/docs`, aft
 ### 1. A question every contract answers
 
 ```bash
-.venv/bin/python cli.py ask "when is the due date for payment"
+.venv/bin/python -m app.cli ask "when is the due date for payment"
 ```
 
 ```text
@@ -111,7 +111,7 @@ The four retrieved chunks are the same section, "5. Billing and Payment", from e
 ### 2. When the default 4 chunks aren't enough
 
 ```bash
-.venv/bin/python cli.py ask "provide me details of dispute resolution"
+.venv/bin/python -m app.cli ask "provide me details of dispute resolution"
 ```
 
 ```text
@@ -133,7 +133,7 @@ Dispute terms are in each contract's "9. General Terms" section, but invoice dis
 ### 3. Retrieving more chunks with `--k`
 
 ```bash
-.venv/bin/python cli.py ask --k 8 "provide me details of dispute resolution"
+.venv/bin/python -m app.cli ask --k 8 "provide me details of dispute resolution"
 ```
 
 ```text
@@ -164,7 +164,7 @@ With 8 chunks, all four General Terms sections are retrieved, and the answer com
 ### 4. Searching one contract with `--carrier`
 
 ```bash
-.venv/bin/python cli.py ask --carrier vertex "provide me details of dispute resolution"
+.venv/bin/python -m app.cli ask --carrier vertex "provide me details of dispute resolution"
 ```
 
 ```text
@@ -220,17 +220,17 @@ Screenshots of the chatbot running against the four contracts, with the default 
 ## Command line
 
 ```bash
-python cli.py ingest                     # upload ../vector-database/docs
-python cli.py ingest notes.md report.pdf # upload specific files or folders
-python cli.py ask "What did the President say about jobs?"
-python cli.py ask                        # interactive mode
-python cli.py ask --carrier nimbus "What is the early termination fee?"   # one carrier only
-python cli.py verify                     # would ingest change any chunks? (uploads nothing)
-python cli.py list                       # files stored in Pinecone
-python cli.py delete notes.md            # remove a file
+python -m app.cli ingest                     # upload ../vector-database/docs
+python -m app.cli ingest notes.md report.pdf # upload specific files or folders
+python -m app.cli ask "What did the President say about jobs?"
+python -m app.cli ask                        # interactive mode
+python -m app.cli ask --carrier nimbus "What is the early termination fee?"   # one carrier only
+python -m app.cli verify                     # would ingest change any chunks? (uploads nothing)
+python -m app.cli list                       # files stored in Pinecone
+python -m app.cli delete notes.md            # remove a file
 ```
 
-**Verify:** `cli.py verify [files or folders]` (default `../vector-database/docs`) chunks each file locally and compares the chunk IDs with what Pinecone stores. Each file is reported as `OK`, `DIFFERS` (with the IDs an ingest would add or remove), `NOT STORED` or `ERROR`. It exits with code 1 if anything differs, needs only `PINECONE_API_KEY`, and never writes to Pinecone or calls an embedding model.
+**Verify:** `python -m app.cli verify [files or folders]` (default `../vector-database/docs`) chunks each file locally and compares the chunk IDs with what Pinecone stores. Each file is reported as `OK`, `DIFFERS` (with the IDs an ingest would add or remove), `NOT STORED` or `ERROR`. It exits with code 1 if anything differs, needs only `PINECONE_API_KEY`, and never writes to Pinecone or calls an embedding model.
 
 **Carrier filter:** `--carrier` (CLI) or the Carrier dropdown (chatbot) restricts the search to chunks whose `carrier` matches, using a Pinecone metadata filter. Case is ignored in the CLI; an unknown name lists the valid carriers. Non-contract documents are excluded while a carrier is selected.
 
@@ -258,4 +258,4 @@ Contract chunks start with a context line such as `Nimbus Wireless – Section 6
 python -m unittest -v
 ```
 
-The tests are in `tests/`; run them from this folder. They use an in-memory fake Pinecone index (`tests/fakes.py`) and a mock chat model, so they need no keys or network. They don't prove the real Pinecone calls work; for that, run `cli.py ingest` and `cli.py ask` with real keys.
+The tests are in `tests/`; run them from this folder. They use an in-memory fake Pinecone index (`tests/fakes.py`) and a mock chat model, so they need no keys or network. They don't prove the real Pinecone calls work; for that, run `python -m app.cli ingest` and `python -m app.cli ask` with real keys.

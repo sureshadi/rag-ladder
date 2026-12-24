@@ -1,4 +1,4 @@
-"""Tests for ask_contracts.py and cli.py with a fake Pinecone index and a mock chat model."""
+"""Tests for ask_contracts.py and app/cli.py with a fake Pinecone index and a mock chat model."""
 
 import io
 import unittest
@@ -6,8 +6,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from types import SimpleNamespace
 from unittest import mock
 
-import config
-import cli
+from ingestion import config
+from app import cli
 from ingestion import ask_contracts, vector_store
 from ingestion.ingest_contracts import ingest_file
 from tests.fakes import FakeIndex

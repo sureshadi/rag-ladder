@@ -10,7 +10,7 @@ from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
-import cli
+from app import cli
 from tools import extract, report
 from tools.extract import DraftContract, DraftInvoice, ExtractionError, ScannedPDFError
 from tools.models import Status

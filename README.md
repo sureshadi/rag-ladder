@@ -23,11 +23,9 @@ vector-database/
     ├── rag.py               The whole app
     └── tests/
 Fin_leakage_find_Agent/      Invoice price-leakage agent, with Pinecone RAG over carrier contracts
-├── config.py                Settings from .env
-├── cli.py                   Command line: check, extract, items, ingest, ask, verify, list, delete
-├── ingestion/               Part 1: read, clean, chunk and ingest contracts into Pinecone; cited answers
+├── ingestion/               Part 1: read, clean, chunk and ingest contracts into Pinecone; cited answers; config
 ├── tools/                   Part 2: invoice price checking (extract, match, price, compare, report)
-├── app/streamlit_app.py     Streamlit chatbot
+├── app/                     Command line (python -m app.cli) and Streamlit chatbot
 ├── tests/                   ingestion/ and tools/ unit tests, with an in-memory fake Pinecone index
 ├── data/                    Example and sample invoices and contracts, with expected results
 ├── docs/                    Design doc and README screenshots
@@ -42,7 +40,7 @@ run_tests.sh                 Runs every app's tests and prints a summary
 .agents/skills/              Agent skills used while building the apps (see below)
 ```
 
-Every app keeps its unit tests in a `tests/` folder. embeddings-app and rag-app are each a single script; SQLite has a loader script plus a small chatbot. Fin_leakage_find_Agent is larger, so its code is split into two packages, `ingestion` and `tools`, next to `config.py`, `cli.py` and the `app` folder. `pip install -r requirements.txt` installs that code in editable mode, alongside its dependencies. Run its commands from the `Fin_leakage_find_Agent` folder, and start the chatbot with `python -m streamlit run app/streamlit_app.py`. Its [Project layout](Fin_leakage_find_Agent/README.md#project-layout) section has the details.
+Every app keeps its unit tests in a `tests/` folder. embeddings-app and rag-app are each a single script; SQLite has a loader script plus a small chatbot. Fin_leakage_find_Agent is larger, so its code is split into three packages: `ingestion` (with the settings in `config.py`), `tools`, and `app` (the command line and the chatbot). `pip install -r requirements.txt` installs that code in editable mode, alongside its dependencies. Run its commands from the `Fin_leakage_find_Agent` folder as `python -m app.cli ...`, and start the chatbot with `python -m streamlit run app/streamlit_app.py`. Its [Project layout](Fin_leakage_find_Agent/README.md#project-layout) section has the details.
 
 ## Getting started
 
@@ -62,13 +60,13 @@ Then follow that app's README:
 
 - **embeddings-app:** `python embed.py "The quick brown fox"`
 - **rag-app:** `python rag.py "What did the President say about jobs?"`
-- **Fin_leakage_find_Agent:** `python cli.py ingest`, then `python cli.py ask --carrier nimbus "What is the early termination fee?"` or `python -m streamlit run app/streamlit_app.py`. `python cli.py verify` checks whether an ingest would change anything, without uploading. See [Example runs](Fin_leakage_find_Agent/README.md#example-runs) for real questions and their output.
+- **Fin_leakage_find_Agent:** `python -m app.cli ingest`, then `python -m app.cli ask --carrier nimbus "What is the early termination fee?"` or `python -m streamlit run app/streamlit_app.py`. `python -m app.cli verify` checks whether an ingest would change anything, without uploading. See [Example runs](Fin_leakage_find_Agent/README.md#example-runs) for real questions and their output.
 
 Keep keys in `.env`, which git ignores. Never put real keys in `.env.example`, because that file is committed.
 
 ## Configuration (Fin_leakage_find_Agent)
 
-Besides the API keys, Fin_leakage_find_Agent reads these settings from its `.env`, so they can change without touching the code. All are optional and default to the values below. `config.py` reads and checks them, and `.env.example` lists them commented out.
+Besides the API keys, Fin_leakage_find_Agent reads these settings from its `.env`, so they can change without touching the code. All are optional and default to the values below. `ingestion/config.py` reads and checks them, and `.env.example` lists them commented out.
 
 | Group | Setting | Default |
 |---|---|---|
@@ -82,7 +80,7 @@ Besides the API keys, Fin_leakage_find_Agent reads these settings from its `.env
 | | `PINECONE_NAMESPACE` | `__default__` |
 | Docs folder | `DOCS_DIR` (default for `ingest`, `verify` and "Load sample docs") | `../vector-database/docs` |
 
-- **Re-ingest after changing chunking.** The new sizes apply only to files uploaded afterwards; `python cli.py verify` shows which stored files differ. Contracts are always one chunk per section.
+- **Re-ingest after changing chunking.** The new sizes apply only to files uploaded afterwards; `python -m app.cli verify` shows which stored files differ. Contracts are always one chunk per section.
 - **The command line and chatbot still override.** `--k`, `--model` and the sidebar controls beat the `.env` defaults, and a variable set in the shell beats `.env`.
 - **Bad values stop the app** with a plain message, such as `Bad setting in .env: CHUNK_SIZE must be a whole number, got 'big'`.
 - **The tests always use the defaults**, whatever `.env` says.
@@ -98,7 +96,7 @@ embeddings-app and rag-app keep their settings in the code. See Fin_leakage_find
 3. **Retrieve.** A question is embedded the same way, and the closest chunks are found (4 by default; `RAG_TOP_K` in Fin_leakage_find_Agent). In Fin_leakage_find_Agent, an optional carrier filter limits the search to one contract.
 4. **Generate.** The chunks and the question go to the OpenAI model. It is told to answer only from those chunks, cite them like `[1]`, and say so when the answer isn't there.
 
-**Follow-up questions (Fin_leakage_find_Agent).** The chatbot and the interactive `python cli.py ask` mode send the last 3 exchanges (`RAG_HISTORY_TURNS`) along with each question, so a follow-up such as "How does Nimbus handle dispute resolution compared to that?" makes sense. Each earlier exchange carries two extra details:
+**Follow-up questions (Fin_leakage_find_Agent).** The chatbot and the interactive `python -m app.cli ask` mode send the last 3 exchanges (`RAG_HISTORY_TURNS`) along with each question, so a follow-up such as "How does Nimbus handle dispute resolution compared to that?" makes sense. Each earlier exchange carries two extra details:
 
 - **The carrier filter**, if one was used. The question is marked like `[Searched only the Vertex contract] provide me details of dispute resolution`.
 - **The sources the earlier answer cited**, listed under it.
@@ -135,7 +133,7 @@ Every section chunk stores this metadata, under a deterministic ID built from th
 
 Citations then read like *Vertex, Agreement VM-EA-27-1093, Section 5. Billing and Payment, pages 1–2*.
 
-**Carrier filter:** `python cli.py ask --carrier nimbus "…"`, or the Carrier dropdown in the chatbot, searches only that carrier's contract. It's applied as a Pinecone metadata filter on `carrier`. Documents without a carrier, such as the speech, are left out while a carrier is selected.
+**Carrier filter:** `python -m app.cli ask --carrier nimbus "…"`, or the Carrier dropdown in the chatbot, searches only that carrier's contract. It's applied as a Pinecone metadata filter on `carrier`. Documents without a carrier, such as the speech, are left out while a carrier is selected.
 
 ## Checking what an ingest would change
 
@@ -143,8 +141,8 @@ Chunk IDs are deterministic (`nimbus-s06`, `sotu_address_obama.txt#42`), so re-i
 
 ```bash
 cd Fin_leakage_find_Agent
-.venv/bin/python cli.py verify                 # every file in ../vector-database/docs
-.venv/bin/python cli.py verify notes.md a.pdf  # specific files or folders
+.venv/bin/python -m app.cli verify                 # every file in ../vector-database/docs
+.venv/bin/python -m app.cli verify notes.md a.pdf  # specific files or folders
 ```
 
 `verify` chunks each file locally and compares the chunk IDs with what Pinecone stores, which is stricter than comparing counts. It reports each file as:

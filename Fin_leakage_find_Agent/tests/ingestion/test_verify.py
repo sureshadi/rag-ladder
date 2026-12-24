@@ -1,4 +1,4 @@
-"""Tests for `cli.py verify`: local chunking compared with Pinecone, without writing anything."""
+"""Tests for `python -m app.cli verify`: local chunking compared with Pinecone, without writing anything."""
 
 import io
 import shutil
@@ -8,8 +8,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-import config
-import cli
+from ingestion import config
+from app import cli
 from ingestion import read_contracts, vector_store
 from ingestion.ingest_contracts import ingest_file
 from tests.fakes import FakeIndex

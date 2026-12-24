@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-from config import SETTINGS
+from .config import SETTINGS
 
 # Changeable in .env (DOCS_DIR, see config.py): the sample documents the CLI and chatbot load by default.
 DOCS_DIR = SETTINGS["docs_dir"]

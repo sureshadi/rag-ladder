@@ -17,7 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-from config import SETTINGS
+from .config import SETTINGS
 from tools.models import Contract, ContractItem
 
 from .chunk_contracts import TEXT_FIELD

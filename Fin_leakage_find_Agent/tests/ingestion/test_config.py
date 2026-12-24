@@ -7,9 +7,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import config
+from ingestion import config
 from ingestion import ask_contracts, chunk_contracts, vector_store
-from config import ConfigError
+from ingestion.config import ConfigError
 
 
 class DefaultTests(unittest.TestCase):
@@ -102,7 +102,7 @@ class CliErrorTests(unittest.TestCase):
     def test_cli_prints_a_plain_message_for_a_bad_setting(self):
         env = {**os.environ, "CHUNK_SIZE": "big"}
         result = subprocess.run(
-            [sys.executable, "cli.py", "list"], cwd=config.PROJECT_DIR, env=env,
+            [sys.executable, "-m", "app.cli", "list"], cwd=config.PROJECT_DIR, env=env,
             capture_output=True, text=True, timeout=60,
         )
         self.assertEqual(result.returncode, 1)

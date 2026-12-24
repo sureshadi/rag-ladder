@@ -1,3 +1,3 @@
-# Installs this app's code (config, cli, ingestion, tools, app) in editable mode, with the dependencies listed in
+# Installs this app's code (ingestion, tools, app) in editable mode, with the dependencies listed in
 # pyproject.toml. Code changes take effect without reinstalling.
 -e .

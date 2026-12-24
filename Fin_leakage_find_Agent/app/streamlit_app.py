@@ -8,7 +8,7 @@ import streamlit as st
 st.set_page_config(page_title="Document chatbot", layout="wide")
 
 try:
-    import config
+    from ingestion import config
     from ingestion import ask_contracts
     from ingestion import ingest_contracts, read_contracts
     from ingestion import vector_store
