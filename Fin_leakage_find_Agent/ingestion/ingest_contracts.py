@@ -35,7 +35,7 @@ def ingest_file(store: Store, name: str, data: bytes, progress: Progress | None 
         store.delete(stale)
         say(f"Removed {len(stale)} chunks from the previous version")
 
-    say("Waiting for Pinecone to make the chunks searchable...")
+    say("Waiting for the vector database to make the chunks searchable...")
     if not store.wait_until_searchable(records[-1]):
         say("Still indexing; the file will be searchable within a minute")
     return len(records)

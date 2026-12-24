@@ -143,7 +143,7 @@ class Matcher:
             self._items = self.items()
             if not self._items.stored_ids(self.contract.contract_id):
                 raise MatchingError(
-                    f"No items of contract {self.contract.contract_id} in Pinecone. "
+                    f"No items of contract {self.contract.contract_id} in the vector database. "
                     "Upload them first: python -m app.cli items sync <contract.json>"
                 )
         return self._items

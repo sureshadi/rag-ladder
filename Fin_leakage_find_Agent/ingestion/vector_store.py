@@ -194,7 +194,7 @@ def ensure_index(pc, name: str = INDEX_NAME) -> None:
         field = schema.fields.get(TEXT_FIELD) if schema else None
         if not (getattr(field, "embed", None) and getattr(field, "full_text_search", None)):
             raise RuntimeError(
-                f"Pinecone index '{name}' exists but has no '{TEXT_FIELD}' field with embed and "
+                f"Vector database index '{name}' exists but has no '{TEXT_FIELD}' field with embed and "
                 "full_text_search. Set PINECONE_INDEX in .env to a different name."
             )
         return

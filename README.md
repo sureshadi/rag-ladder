@@ -6,7 +6,7 @@ From embeddings to a document chatbot, one rung at a time. Three small Python ap
 |---|---|---|---|
 | [embeddings-app](vector-database/embeddings-app/) | Converts text into an OpenAI embedding and shows the vector with summary stats | none | Command line |
 | [rag-app](vector-database/rag-app/) | Answers questions about the `.txt` files in `docs/` with LangChain, citing the passages it used | FAISS, a local index file | Command line |
-| [Fin_leakage_find_Agent](Fin_leakage_find_Agent/) | The same RAG pipeline on Pinecone, plus a chatbot for uploading `.txt`, `.md` and PDF files. Contract PDFs are chunked one section at a time, and a carrier filter can narrow the search to one contract | Pinecone, a cloud index | Command line and Streamlit chatbot |
+| [Fin_leakage_find_Agent](Fin_leakage_find_Agent/) | Invoice price-leakage agent, built in weekly parts. Part 1: RAG over contracts in a vector database, with a chatbot; contract PDFs are chunked one section at a time, and a carrier filter can narrow the search to one contract. Part 2: tools that match each invoice line to a contract item and check its price | Pinecone, a cloud index | Command line and Streamlit chatbot |
 
 All three use OpenAI's models. Embeddings come from `text-embedding-3-small` in the first two apps; Fin_leakage_find_Agent uses Pinecone's built-in `llama-text-embed-v2` instead. Answers come from `gpt-6.2-sol` by default.
 
@@ -22,7 +22,7 @@ vector-database/
 └── rag-app/
     ├── rag.py               The whole app
     └── tests/
-Fin_leakage_find_Agent/      Invoice price-leakage agent, with Pinecone RAG over carrier contracts
+Fin_leakage_find_Agent/      Invoice price-leakage agent: Part 1 RAG over contracts, Part 2 invoice-checking tools
 ├── ingestion/               Part 1: read, clean, chunk and ingest contracts into Pinecone; cited answers; config
 ├── tools/                   Part 2: invoice price checking (extract, match, price, compare, report)
 ├── app/                     Command line (python -m app.cli) and Streamlit chatbot
@@ -60,7 +60,7 @@ Then follow that app's README:
 
 - **embeddings-app:** `python embed.py "The quick brown fox"`
 - **rag-app:** `python rag.py "What did the President say about jobs?"`
-- **Fin_leakage_find_Agent:** `python -m app.cli ingest`, then `python -m app.cli ask --carrier nimbus "What is the early termination fee?"` or `python -m streamlit run app/streamlit_app.py`. `python -m app.cli verify` checks whether an ingest would change anything, without uploading. See [Example runs](Fin_leakage_find_Agent/README.md#example-runs) for real questions and their output.
+- **Fin_leakage_find_Agent:** `python -m app.cli ingest`, then `python -m app.cli ask --carrier nimbus "What is the early termination fee?"` or `python -m streamlit run app/streamlit_app.py`. `python -m app.cli verify` checks whether an ingest would change anything, without uploading. For Part 2, `python -m app.cli check` checks an invoice against its contract. See [Example runs](Fin_leakage_find_Agent/README.md#example-runs) for real questions and their output.
 
 Keep keys in `.env`, which git ignores. Never put real keys in `.env.example`, because that file is committed.
 

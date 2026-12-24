@@ -80,7 +80,7 @@ class ItemIndex:
             self.index.documents.delete(namespace=self.namespace, ids=stale)
             say(f"Removed {len(stale)} items no longer in the contract: {', '.join(stale)}")
 
-        say("Waiting for Pinecone to make the items searchable...")
+        say("Waiting for the vector database to make the items searchable...")
         searchable = Store(self.index, self.namespace).wait_until_searchable(records[-1])
         if not searchable:
             say("Still indexing; the items will be searchable within a minute")

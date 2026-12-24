@@ -39,7 +39,7 @@ except ValueError as error:  # config.ConfigError: a setting in .env has a bad v
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="python -m app.cli",
-        description="Check invoice unit prices against a contract, or ask questions about documents in Pinecone."
+        description="Check invoice unit prices against a contract, or ask questions about documents in the vector database."
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -48,13 +48,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     check.add_argument("--contract", type=Path, required=True, help="contract JSON or PDF file")
     check.add_argument(
         "--matches", type=Path,
-        help="JSON list of line matches to use instead of the matcher (no Pinecone or OpenAI calls)",
+        help="JSON list of line matches to use instead of the matcher (no vector database or OpenAI calls)",
     )
     check.add_argument("--model", choices=ask_contracts.CHAT_MODELS, default=ask_contracts.DEFAULT_MODEL,
                        help="model for reading PDFs and for the LLM judge")
     check.add_argument("--json", action="store_true", help="print the full report as JSON")
 
-    items = commands.add_parser("items", help="contract items in Pinecone, used to match invoice lines")
+    items = commands.add_parser("items", help="contract items in the vector database, used to match invoice lines")
     items_commands = items.add_subparsers(dest="items_command", required=True)
     sync = items_commands.add_parser("sync", help="upload a contract's items (and remove ones no longer in it)")
     sync.add_argument("contract", type=Path, help="contract JSON or PDF file")
@@ -66,7 +66,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     extract.add_argument("-o", "--output", type=Path, help="write the JSON here (default: print it)")
     extract.add_argument("--model", choices=ask_contracts.CHAT_MODELS, default=ask_contracts.DEFAULT_MODEL)
 
-    ingest = commands.add_parser("ingest", help="chunk files and upload them to Pinecone")
+    ingest = commands.add_parser("ingest", help="chunk files and upload them to the vector database")
     ingest.add_argument("paths", nargs="*", type=Path, help=f"files or folders (default {read_contracts.DOCS_DIR})")
 
     ask = commands.add_parser("ask", help="ask a question (omit it for interactive mode)")
@@ -76,13 +76,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ask.add_argument("--carrier", help="only search this carrier's contract, e.g. nimbus (case is ignored)")
 
     verify = commands.add_parser(
-        "verify", help="check that ingesting would not change any chunks (reads Pinecone, uploads nothing)"
+        "verify", help="check that ingesting would not change any chunks (reads the vector database, uploads nothing)"
     )
     verify.add_argument("paths", nargs="*", type=Path, help=f"files or folders (default {read_contracts.DOCS_DIR})")
 
-    commands.add_parser("list", help="list files stored in Pinecone")
+    commands.add_parser("list", help="list files stored in the vector database")
 
-    delete = commands.add_parser("delete", help="remove a file's chunks from Pinecone")
+    delete = commands.add_parser("delete", help="remove a file's chunks from the vector database")
     delete.add_argument("name", help="file name as shown by 'list'")
 
     args = parser.parse_args(argv)
@@ -134,17 +134,17 @@ def cmd_verify(kb: vector_store.Store, paths: list[Path]) -> int:
         if check.error:
             print(f"ERROR     {check.name}: {check.error}")
         elif check.ok:
-            print(f"OK        {check.name}: {local} chunks, same IDs as in Pinecone")
+            print(f"OK        {check.name}: {local} chunks, same IDs as in the vector DB")
         elif not check.stored_ids:
-            print(f"NOT STORED {check.name}: {local} chunks locally, none in Pinecone")
+            print(f"NOT STORED {check.name}: {local} chunks locally, none in the vector DB")
         else:
-            print(f"DIFFERS   {check.name}: {local} chunks locally, {stored} in Pinecone")
+            print(f"DIFFERS   {check.name}: {local} chunks locally, {stored} in the vector DB")
             if check.missing:
                 print(f"            ingest would add:    {preview(check.missing)}")
             if check.extra:
                 print(f"            ingest would remove: {preview(check.extra)}")
     failed = sum(not c.ok for c in checks)
-    print(f"\n{len(checks) - failed} of {len(checks)} files match Pinecone." + ("" if not failed else " Run ingest to update the rest."))
+    print(f"\n{len(checks) - failed} of {len(checks)} files match the vector DB." + ("" if not failed else " Run ingest to update the rest."))
     return 1 if failed else 0
 
 
@@ -290,7 +290,7 @@ def cmd_items_sync(args: argparse.Namespace) -> int:
     try:
         index = sync_contract_items.ItemIndex(vector_store.connect().index)
     except Exception as error:
-        print(f"Could not connect to Pinecone: {error}", file=sys.stderr)
+        print(f"Could not connect to the vector database: {error}", file=sys.stderr)
         return 1
     index.sync(contract, progress=print)
     return 0
@@ -308,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         kb = vector_store.connect()
     except Exception as error:
-        print(f"Could not connect to Pinecone: {error}", file=sys.stderr)
+        print(f"Could not connect to the vector database: {error}", file=sys.stderr)
         return 1
 
     if args.command == "ingest":
@@ -319,7 +319,7 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_verify(kb, args.paths)
     if args.command == "delete":
         ingest_contracts.remove_file(kb, args.name)
-        print(f"Deleted {args.name} (Pinecone may take a few seconds to apply it).")
+        print(f"Deleted {args.name} (the vector database may take a few seconds to apply it).")
         return 0
     return cmd_ask(kb, args)
 

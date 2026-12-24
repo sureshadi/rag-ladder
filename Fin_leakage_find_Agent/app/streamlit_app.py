@@ -26,7 +26,7 @@ if missing:
     st.stop()
 
 
-@st.cache_resource(show_spinner="Connecting to Pinecone...")
+@st.cache_resource(show_spinner="Connecting to the vector database...")
 def get_store():
     return vector_store.connect()
 
@@ -39,7 +39,7 @@ def get_llm(model: str):
 try:
     kb = get_store()
 except Exception as error:
-    st.error(f"Could not connect to Pinecone: {error}")
+    st.error(f"Could not connect to the vector database: {error}")
     st.stop()
 
 if "messages" not in st.session_state:

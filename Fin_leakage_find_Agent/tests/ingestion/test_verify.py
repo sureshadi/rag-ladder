@@ -43,15 +43,15 @@ class VerifyTests(unittest.TestCase):
     def test_unchanged_files_match(self):
         code, out = self.run_verify([read_contracts.DOCS_DIR / NIMBUS, read_contracts.DOCS_DIR / SPEECH])
         self.assertEqual(code, 0)
-        self.assertIn(f"OK        {NIMBUS}: 10 chunks, same IDs as in Pinecone", out)
+        self.assertIn(f"OK        {NIMBUS}: 10 chunks, same IDs as in the vector DB", out)
         self.assertIn(f"OK        {SPEECH}: 122 chunks", out)
-        self.assertIn("2 of 2 files match Pinecone.", out)
+        self.assertIn("2 of 2 files match the vector DB.", out)
         self.assert_nothing_written()
 
     def test_file_not_stored_yet(self):
         code, out = self.run_verify([read_contracts.DOCS_DIR / "Vertex_Mobile_Acme_Agreement.pdf"])
         self.assertEqual(code, 1)
-        self.assertIn("NOT STORED Vertex_Mobile_Acme_Agreement.pdf: 10 chunks locally, none in Pinecone", out)
+        self.assertIn("NOT STORED Vertex_Mobile_Acme_Agreement.pdf: 10 chunks locally, none in the vector DB", out)
         self.assert_nothing_written()
 
     def test_changed_file_shows_added_and_removed_ids(self):
@@ -62,7 +62,7 @@ class VerifyTests(unittest.TestCase):
         path.write_text("\n".join(f"Paragraph {i} " + "x" * 400 for i in range(6)))  # now 6 locally
         code, out = self.run_verify([path])
         self.assertEqual(code, 1)
-        self.assertIn("DIFFERS   notes.txt: 6 chunks locally, 4 in Pinecone", out)
+        self.assertIn("DIFFERS   notes.txt: 6 chunks locally, 4 in the vector DB", out)
         self.assertIn("ingest would add:    notes.txt#5, notes.txt#6", out)
         self.assertNotIn("would remove", out)
         self.assert_nothing_written()
@@ -72,7 +72,7 @@ class VerifyTests(unittest.TestCase):
         self.uploads_before = list(self.index.documents.upsert_sizes)
         code, out = self.run_verify([read_contracts.DOCS_DIR / NIMBUS])
         self.assertEqual(code, 1)
-        self.assertIn(f"DIFFERS   {NIMBUS}: 10 chunks locally, 11 in Pinecone", out)
+        self.assertIn(f"DIFFERS   {NIMBUS}: 10 chunks locally, 11 in the vector DB", out)
         self.assertIn("ingest would remove: nimbus-s10", out)
         self.assert_nothing_written()
 
@@ -83,7 +83,7 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("ERROR     bad.txt: bad.txt: not UTF-8 text", out)
         self.assertIn(f"OK        {NIMBUS}", out)
-        self.assertIn("1 of 2 files match Pinecone.", out)
+        self.assertIn("1 of 2 files match the vector DB.", out)
 
     def test_needs_only_the_pinecone_key(self):
         code, _ = self.run_verify([read_contracts.DOCS_DIR / NIMBUS])  # OPENAI_API_KEY reported missing

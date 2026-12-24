@@ -113,7 +113,7 @@ class CheckCommandTests(unittest.TestCase):
 
     def run_cli(self, args):
         out, err = io.StringIO(), io.StringIO()
-        with mock.patch.object(cli.vector_store, "connect", side_effect=AssertionError("check must not use Pinecone")), \
+        with mock.patch.object(cli.vector_store, "connect", side_effect=AssertionError("check must not use the vector database")), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = cli.main(args)
         return code, out.getvalue(), err.getvalue()
