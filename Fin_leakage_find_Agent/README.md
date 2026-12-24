@@ -15,7 +15,7 @@ question ─► Pinecone search (top k chunks) ─► OpenAI gpt-6.2-sol answers
 cd Fin_leakage_find_Agent
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt   # installs the fin_leakage_find_agent package (editable) and its dependencies
+pip install -r requirements.txt   # installs this folder's code (editable) and its dependencies
 cp .env.example .env     # add OPENAI_API_KEY and PINECONE_API_KEY
 ```
 
@@ -23,7 +23,7 @@ A Pinecone API key comes from https://app.pinecone.io. The index `rag-docs` is c
 
 ### Configuration
 
-Besides the two keys, these settings can be changed in `.env` without touching the code. All are optional; `.env.example` lists them with their defaults, and `fin_leakage_find_agent/config.py` reads them.
+Besides the two keys, these settings can be changed in `.env` without touching the code. All are optional; `.env.example` lists them with their defaults, and `config.py` reads them.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -47,30 +47,31 @@ Besides the two keys, these settings can be changed in `.env` without touching t
 
 ```
 Fin_leakage_find_Agent/
-├── fin_leakage_find_agent/     The package
-│   ├── config.py               Settings read from .env, with defaults and checks
-│   ├── store.py                Pinecone storage: load and chunk files, upsert, search, list, delete
-│   ├── cli.py                  The command line (all commands)
-│   ├── invoice/                Invoice price checking
-│   │   ├── extract.py          Read an invoice or contract PDF (OpenAI)
-│   │   ├── models.py           Contract, Invoice, line and report models
-│   │   ├── items.py            Contract items in Pinecone, for matching
-│   │   ├── matching.py         Invoice line -> contract item (SKU, fuzzy, Pinecone + LLM judge)
-│   │   ├── units.py, pricing.py  Unit conversion; the contract price on a date for a quantity
-│   │   ├── compare.py          One line's status: Match, Mismatch, No contract match, Needs review
-│   │   ├── explain.py          Plain-English explanations
-│   │   ├── report.py           Totals, flags, text and JSON output
-│   │   └── money.py            Rounding and formatting
-│   ├── rag/                    Contract Q&A
-│   │   ├── contract_chunker.py One chunk per numbered top-level section for contract PDFs
-│   │   └── rag.py              Retrieve, then generate an answer with OpenAI, citing the passages
-│   └── app/streamlit_app.py    Streamlit chatbot
-├── cli.py                      Runs the command line: python cli.py --help
+├── config.py                   Settings read from .env, with defaults and checks
+├── cli.py                      The command line (all commands): python cli.py --help
+├── ingestion/                  Part 1: contract files -> searchable chunks in Pinecone
+│   ├── read_contracts.py       1. Read: find files, get text out of .txt, .md and .pdf
+│   ├── clean_contracts.py      2. Clean: drop page boilerplate and blank lines, tidy tables
+│   ├── chunk_contracts.py      3. Chunk: one chunk per numbered contract section, else 500-character chunks
+│   ├── ingest_contracts.py     4. Ingest: upload a file's chunks, verify against Pinecone, remove
+│   ├── vector_store.py         The Pinecone index: connect, upsert, delete, list, search
+│   ├── sync_contract_items.py  Contract items in their own namespace, for matching invoice lines
+│   └── ask_contracts.py        Retrieve, then generate an answer with OpenAI, citing the passages
+├── tools/                      Part 2: invoice price checking, what the agent's tools will call
+│   ├── extract.py              Read an invoice or contract PDF (OpenAI)
+│   ├── models.py               Contract, Invoice, line and report models
+│   ├── matching.py             Invoice line -> contract item (SKU, fuzzy, Pinecone + LLM judge)
+│   ├── units.py, pricing.py    Unit conversion; the contract price on a date for a quantity
+│   ├── compare.py              One line's status: Match, Mismatch, No contract match, Needs review
+│   ├── explain.py              Plain-English explanations
+│   ├── report.py               Totals, flags, text and JSON output
+│   └── money.py                Rounding and formatting
+├── app/streamlit_app.py        Streamlit chatbot
 ├── tests/
-│   ├── invoice/                Invoice checking tests (helpers.py builds contracts, lines, matches)
-│   ├── rag/                    Storage, chunking, RAG, chatbot and CLI tests
+│   ├── ingestion/              One test file per ingestion module, plus chatbot, CLI and carrier-filter tests
+│   ├── tools/                  Invoice checking tests (helpers.py builds contracts, lines, matches)
 │   ├── test_config.py
-│   └── fakes.py                In-memory fake Pinecone index
+│   └── fakes.py                In-memory fake Pinecone index, and a tiny PDF builder
 ├── data/
 │   ├── examples/acme/          The 10-line example invoice and contract from the design doc
 │   ├── contracts/              Carrier price lists (Harborline, Nimbus, Quillon, Vertex)
@@ -80,10 +81,10 @@ Fin_leakage_find_Agent/
 │   ├── design.md               Design and implementation
 │   └── images/                 Screenshots used in this README
 ├── pyproject.toml              Package definition, dependencies and the fin-leakage command
-└── requirements.txt            "-e .": installs the package in editable mode
+└── requirements.txt            "-e .": installs this folder's code in editable mode
 ```
 
-`pip install -r requirements.txt` installs `fin_leakage_find_agent` in editable mode, with a `fin-leakage` command that does the same as `python cli.py`. Run every command from this folder: `cli.py`, the chatbot (started with `python -m streamlit`) and the tests then find the package directly, even if the editable install isn't active. That matters when this folder is in iCloud Drive (as under `~/Documents`): iCloud hides `.venv`, Python then skips the editable install, and the `fin-leakage` command can't find the package. `python cli.py` works either way.
+`pip install -r requirements.txt` installs `config`, `cli`, `ingestion`, `tools` and `app` in editable mode, with a `fin-leakage` command that does the same as `python cli.py`. Run every command from this folder: `cli.py`, the chatbot (started with `python -m streamlit`) and the tests then find the code directly, even if the editable install isn't active. That matters when this folder is in iCloud Drive (as under `~/Documents`): iCloud hides `.venv`, Python then skips the editable install, and the `fin-leakage` command can't find the code. `python cli.py` works either way.
 
 ## Example runs
 
@@ -186,7 +187,7 @@ The filter limits the search to chunks whose `carrier` is `Vertex`, so all four 
 ## Chatbot
 
 ```bash
-python -m streamlit run fin_leakage_find_agent/app/streamlit_app.py     # opens http://localhost:8502
+python -m streamlit run app/streamlit_app.py     # opens http://localhost:8502
 ```
 
 - **Sidebar:** upload files and click "Add to knowledge base", or load the sample docs from `../vector-database/docs`. See which files are stored and delete them. Pick the model (`gpt-6.2-sol` or the stronger `gpt-6.2-astra`) and how many chunks to retrieve. Optionally pick a carrier to search only that contract (default: All documents).
@@ -237,7 +238,7 @@ python cli.py delete notes.md            # remove a file
 
 | Setting | Value |
 |---|---|
-| Chunking (contracts) | PDFs with numbered sections (`1. Term and Renewal`, ...): one chunk per top-level section, see `fin_leakage_find_agent/rag/contract_chunker.py` |
+| Chunking (contracts) | PDFs with numbered sections (`1. Term and Renewal`, ...): one chunk per top-level section, see `ingestion/chunk_contracts.py` |
 | Chunking (other files) | `RecursiveCharacterTextSplitter`, 500 chars, 50 overlap (`CHUNK_SIZE`, `CHUNK_OVERLAP`), separators `["\n", ". ", " ", ""]` |
 | Index | Pinecone document index; field `chunk_text` with built-in embedding + full-text search |
 | Contract record | `_id` = `<carrier>-s<NN>` (e.g. `nimbus-s06`); `chunk_text` (context line + section), `carrier`, `agreement_no`, `effective_date` (ISO), `file`, `section_number`, `section_title`, `page_start`, `page_end`, `text` |

@@ -7,9 +7,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from fin_leakage_find_agent import config, store
-from fin_leakage_find_agent.rag import rag
-from fin_leakage_find_agent.config import ConfigError
+import config
+from ingestion import ask_contracts, chunk_contracts, vector_store
+from config import ConfigError
 
 
 class DefaultTests(unittest.TestCase):
@@ -27,11 +27,11 @@ class DefaultTests(unittest.TestCase):
         self.assertEqual(config.read({"CHUNK_SIZE": "  ", "OPENAI_MODEL": ""})["chunk_size"], 500)
 
     def test_modules_use_the_settings(self):
-        self.assertEqual(store.CHUNK_SIZE, 500)
-        self.assertEqual(store.NAMESPACE, "__default__")
-        self.assertEqual(store.INDEX_NAME, "rag-docs")
-        self.assertEqual(rag.DEFAULT_K, 4)
-        self.assertEqual(rag.CHAT_MODELS, ("gpt-6.2-sol", "gpt-6.2-astra"))
+        self.assertEqual(chunk_contracts.CHUNK_SIZE, 500)
+        self.assertEqual(vector_store.NAMESPACE, "__default__")
+        self.assertEqual(vector_store.INDEX_NAME, "rag-docs")
+        self.assertEqual(ask_contracts.DEFAULT_K, 4)
+        self.assertEqual(ask_contracts.CHAT_MODELS, ("gpt-6.2-sol", "gpt-6.2-astra"))
 
     def test_read_loads_env_file_from_the_app_folder(self):
         with mock.patch.object(config, "load_dotenv") as load:
@@ -67,8 +67,8 @@ class OverrideTests(unittest.TestCase):
 
     def test_zero_history_turns_sends_no_history(self):
         history = [{"role": "user", "content": "q"}, {"role": "assistant", "content": "a"}]
-        with mock.patch.object(rag, "HISTORY_TURNS", 0):
-            self.assertEqual(rag.history_messages(history), [])
+        with mock.patch.object(ask_contracts, "HISTORY_TURNS", 0):
+            self.assertEqual(ask_contracts.history_messages(history), [])
 
 
 class ErrorTests(unittest.TestCase):

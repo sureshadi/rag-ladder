@@ -13,7 +13,7 @@ For each invoice:
   `cli.py check ... --matches` runs offline and gives the same result every time.
 - `expected.json`: the result worked out by hand for every line (status, reason codes, dollar
   difference) and every invoice (counts, overbilled, underbilled, held for review, not in contract, flags).
-  `tests/invoice/test_sample_invoices.py` checks the engine against it.
+  `tests/tools/test_sample_invoices.py` checks the engine against it.
 
 The two `Nimbus_Invoice_*` invoices came with their own PDFs, made by another tool with a
 different layout. Their JSON was typed in from the PDF, and they are marked `"pdf": "supplied"` in

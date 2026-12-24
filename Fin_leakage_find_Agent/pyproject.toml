@@ -18,8 +18,10 @@ dependencies = [
 ]
 
 [project.scripts]
-fin-leakage = "fin_leakage_find_agent.cli:main"
+fin-leakage = "cli:main"
 
-[tool.setuptools.packages.find]
-# The package with its subpackages; cli.py, tests/, scripts/ and data/ use it from this folder.
-include = ["fin_leakage_find_agent*"]
+[tool.setuptools]
+# The app's code sits at the top of this folder: two modules and three packages.
+# tests/, scripts/ and data/ are not installed; they use the code from this folder.
+py-modules = ["config", "cli"]
+packages = ["ingestion", "tools", "app"]
