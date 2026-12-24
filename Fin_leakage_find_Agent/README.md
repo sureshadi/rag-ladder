@@ -53,10 +53,9 @@ Fin_leakage_find_Agent/
 ├── ingestion/      Part 1: contracts -> chunks in the vector database -> cited answers (and config.py)
 ├── tools/          Part 2: invoice price checking, the building blocks the agent's tools call
 ├── app/            How to run it: cli.py (command line) and streamlit_app.py (chatbot)
-├── tests/          ingestion/ and tools/, one folder per part; fakes.py is an in-memory vector database
-├── data/           examples/acme/, contracts/ (carrier agreement PDFs and their price lists), invoices/ (18 samples with expected results)
+├── tests/          ingestion/ and tools/, one folder per part; fixtures/ (test data); fakes.py is an in-memory vector database
+├── data/           contracts/ (the 4 carrier agreements: PDFs and price lists), invoices/ (the Nimbus bills, with expected results)
 ├── docs/           design.md (design and implementation), images/ (screenshots)
-├── scripts/        make_sample_pdfs.py builds the sample PDFs from their JSON
 ├── pyproject.toml  Package definition, dependencies and the fin-leakage command
 └── requirements.txt
 ```
@@ -316,84 +315,73 @@ The summary adds up **overbilled**, **underbilled**, **held for review** and **n
 
 ```bash
 # Check an invoice. Lines without a SKU are matched by vector search + LLM, so sync the contract's items first:
-python -m app.cli items sync data/examples/acme/acme_contract.json
-python -m app.cli check data/examples/acme/acme_invoice.json --contract data/examples/acme/acme_contract.json
+python -m app.cli items sync data/contracts/nimbus.json
+python -m app.cli check data/invoices/Nimbus_Invoice_2027-09_noncompliant.json --contract data/contracts/nimbus.json
 
 # Offline and repeatable: use hand-written matches instead of the matcher (no API keys)
-python -m app.cli check data/examples/acme/acme_invoice.json --contract data/examples/acme/acme_contract.json \
-    --matches data/examples/acme/acme_matches.json
+python -m app.cli check data/invoices/Nimbus_Invoice_2027-09_noncompliant.json --contract data/contracts/nimbus.json \
+    --matches data/invoices/Nimbus_Invoice_2027-09_noncompliant.matches.json
 python -m app.cli check ... --json           # the full report as JSON
 
 # PDFs are read by OpenAI; extract saves what was read, to review it
-python -m app.cli check data/examples/acme/acme_invoice.pdf --contract data/examples/acme/acme_contract.pdf
-python -m app.cli extract data/examples/acme/acme_invoice.pdf --kind invoice -o invoice.json
+python -m app.cli check data/invoices/Nimbus_Invoice_2027-09_noncompliant.pdf --contract data/contracts/Nimbus_Wireless_Acme_Agreement.pdf
+python -m app.cli extract data/invoices/Nimbus_Invoice_2027-09_noncompliant.pdf --kind invoice -o invoice.json
 ```
+
+`data/contracts/` holds each carrier agreement twice: the PDF, and a JSON price list typed in from it (`harborline.json`, `nimbus.json`, `quillon.json`, `vertex.json`). The JSON lets invoices be checked offline and is what `items sync` uploads; a PDF contract works too, read by OpenAI.
 
 ### Example run
 
-The 10-line Acme invoice from the design doc, with its hand-written matches (offline, so this output is exact):
+The September Nimbus bill, with its hand-written matches (offline, so this output is exact):
 
 ```bash
-python -m app.cli check data/examples/acme/acme_invoice.json --contract data/examples/acme/acme_contract.json \
-    --matches data/examples/acme/acme_matches.json
+python -m app.cli check data/invoices/Nimbus_Invoice_2027-09_noncompliant.json --contract data/contracts/nimbus.json \
+    --matches data/invoices/Nimbus_Invoice_2027-09_noncompliant.matches.json
 ```
 
 ```text
-Invoice INV-2026-1210 from ACME Office Supply LLC, 2026-12-10, checked against contract C-2026-ACME
+Invoice NW-INV-2027-09-88214 from Nimbus Wireless, Inc., 2027-10-01, checked against contract NW-BSA-2027-0418
 
-L1   Wireless Mouse                       Mismatch              +$40.00
-     matched to Wireless Mouse (MOUSE-01) by sku, confidence 1.00
-     The invoice charges $17.00 each, $2.00 (13.33%) more than the contract price of $15.00 each. Across 20 units that is $40.00 overbilled.
+L1   Nimbus Business Unlimited Plus, mont Mismatch             +$337.50
+     matched to Nimbus Business Unlimited Plus line, monthly (NW-LINE) by manual, confidence 1.00
+     The invoice charges $47.25 per line, $2.25 (5.00%) more than the contract price of $45.00 per line. Across 150 lines that is $337.50 overbilled.
 
-L2   65 Watt Laptop Power Adapter         Match                   $0.00
-     matched to Laptop Charger 65W (CHG-65W) by llm, confidence 0.92
-     The invoiced price of $29.00 each matches the contract price of $29.00 each.
+L2   Device credit, month 9 of 24 ($300 p Match                   $0.00
+     matched to Device credit, $300 per line applied as 24 equal monthly bill credits (NW-DEVICE-CREDIT) by manual, confidence 1.00
+     The invoiced credit of $12.50 per line matches the contract credit of $12.50 per line.
 
-L3   Premium cardstock sheet              Match                   $0.00
-     matched to Premium cardstock, box of 10 sheets (CARD-BOX10) by sku, confidence 1.00
-     The invoiced price of $1.00 each ($10.00 per box) matches the contract price of $10.00 per box.
-
-L4   IT support, on site                  Mismatch             +$100.00
-     matched to On-site IT support (SUP-HR) by sku, confidence 1.00
-     The invoice charges $85.00 per hour, $10.00 (13.33%) more than the contract price of $75.00 per hour (special rate). Across 10 hours that is $100.00 overbilled.
-
-L5   House blend ground coffee            Match                  -$0.03
-     matched to Ground coffee, house blend (COF-KG) by sku, confidence 1.00
-     The invoiced price of $2.04 per lb ($4.4974 per kg) is within tolerance of the contract price of $4.50 per kg: it differs by -$0.0026 per kg (-$0.03 in total), inside the $0.01 per kg tolerance.
-
-L6   USB-C cable 1m                       Match                   $0.00
-     matched to USB-C cable, 1 m (USBC-1M) by sku, confidence 1.00
-     The invoiced price of $6.50 each matches the contract price of $6.50 each (volume tier).
-
-L7   Toner cartridge X5                   Match                   $0.00
-     matched to Toner cartridge X5 (TONER-X5) by sku, confidence 1.00
-     The invoiced price of $72.00 each matches the contract price of $72.00 each (after the negotiated discount).
-
-L8   LED desk lamp                        No contract match         n/a
+L3   Early termination fee, lines cancell No contract match         n/a
      No contract item matches this line, so there is no agreed price to check it against.
 
-L9   Laptop charger                       Needs review              n/a
-     matched to Laptop Charger 65W (CHG-65W) by llm, confidence 0.55
-     Held for review because the match to the contract item Laptop Charger 65W is uncertain (confidence 0.55, below 0.85). On the data as read, the invoiced $35.00 each would be $6.00 above the contract price of $29.00 each.
+L4   Mobile hotspot overage, GB above 30  No contract match         n/a
+     No contract item matches this line, so there is no agreed price to check it against.
 
-L10  Keyboard wrist rest                  Needs review              n/a
-     matched to Keyboard wrist rest (WRIST-01) by ocr_sku, confidence 0.95
-     Held for review because quantity times unit price ($150.00) does not equal the line total ($105.00), which suggests a data-extraction error. On the data as read, the invoiced $15.00 each would match the contract price of $15.00 each.
+L5   International calls, minutes         Mismatch              +$18.00
+     matched to International calls (NW-INTL-MIN) by manual, confidence 1.00
+     The invoice charges $0.40 per minute, $0.15 (60.00%) more than the contract price of $0.25 per minute. Across 120 minutes that is $18.00 overbilled.
 
-Summary: 5 Match, 2 Mismatch, 1 No contract match, 2 Needs review
-Overbilled $140.00 · underbilled $0.00 · held for review $175.00 · not in contract $90.00
+L6   Business network maintenance fee     No contract match         n/a
+     No contract item matches this line, so there is no agreed price to check it against.
+
+L7   Late payment charge, 1.5% of $2,000. No contract match         n/a
+     No contract item matches this line, so there is no agreed price to check it against.
+
+Summary: 1 Match, 2 Mismatch, 4 No contract match, 0 Needs review
+Overbilled $355.50 · underbilled $0.00 · held for review $0.00 · not in contract $1,498.50
 ```
 
-The units are converted before comparing (L3 per sheet vs per box, L5 per lb vs per kg), the special support rate and the volume tier are applied (L4, L6), and the two uncertain lines are held for review with what they would cost if the data is right (L9, L10).
+The line rate was raised 5% inside the contract's 12-month price freeze (L1) and international calls are billed above the agreed $0.25 a minute (L5): $355.50 overbilled. The device credit is correct (L2). Four charges have no price in the contract (L3, L4, L6, L7), so they're listed as not in contract, $1,498.50, for a person to decide.
 
-### Sample invoices
+### The invoices
 
-`data/invoices/` has 18 fictional invoices, each aimed at one kind of leak or data problem: 7 against the Acme office-supply contract and 11 monthly phone bills against the four carrier agreements (price lists in `data/contracts/`). Every line's expected result is worked out by hand in `expected.json`. [data/invoices/README.md](data/invoices/README.md) lists what each one tests and what it should find.
+`data/invoices/` has the two Nimbus bills, each as the original PDF plus its JSON (typed in from the PDF), hand-written matches, and the expected result of every line in `expected.json`:
 
-```bash
-python -m app.cli check data/invoices/nimbus_2027_06_leaks.json --contract data/contracts/nimbus.json \
-    --matches data/invoices/nimbus_2027_06_leaks.matches.json
-```
+| Invoice | Expected |
+|---|---|
+| `Nimbus_Invoice_2027-03_compliant` | 3 Match: no alerts |
+| `Nimbus_Invoice_2027-09_noncompliant` | 1 Match, 2 Mismatch, 4 No contract match: $355.50 overbilled, $1,498.50 not in contract |
+
+[data/invoices/README.md](data/invoices/README.md) explains each bill line by line.
 
 ### Tests
 
@@ -401,7 +389,7 @@ python -m app.cli check data/invoices/nimbus_2027_06_leaks.json --contract data/
 python -m unittest discover -s tests/tools -t .
 ```
 
-Pricing, units, comparison, matching (with a fake vector database and a fake judge), extraction (with a mock model), the report, and all 18 sample invoices against their expected results. No keys or network needed.
+Pricing, units, comparison, matching (with a fake vector database and a fake judge), extraction (with a mock model), the report, and both Nimbus invoices against their expected results. Some tests use the 10-line example invoice and contract from the design doc, kept as test data in `tests/fixtures/acme/`. No keys or network needed.
 
 ---
 

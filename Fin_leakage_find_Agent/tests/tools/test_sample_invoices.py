@@ -1,11 +1,9 @@
-"""The 18 sample invoices in data/invoices against hand-computed expected results.
+"""The Nimbus invoices in data/invoices against hand-computed expected results.
 
-data/invoices/expected.json was written by hand, line by line, independently of the engine.
-Matches come from each invoice's hand-written <name>.matches.json, so the run is offline and
-repeatable; it checks the pricing rules, not the LLM matcher.
-
-Two invoices ("pdf": "supplied") came with their own PDF, made elsewhere; their JSON was typed in
-from that PDF, and scripts/make_sample_pdfs.py leaves the PDF alone.
+Each invoice came as a PDF; its JSON was typed in from that PDF. data/invoices/expected.json was
+written by hand, line by line, independently of the engine. Matches come from each invoice's
+hand-written <name>.matches.json, so the run is offline and repeatable; it checks the pricing
+rules, not the LLM matcher.
 """
 
 import json
@@ -35,7 +33,7 @@ class SampleInvoiceSetTests(unittest.TestCase):
     def test_every_invoice_has_its_files(self):
         names = sorted(p.stem for p in INVOICES.glob("*.json") if not p.stem.endswith(".matches") and p.stem != "expected")
         self.assertEqual(names, sorted(EXPECTED))
-        self.assertEqual(len(names), 18)
+        self.assertEqual(len(names), 2)
         for name in names:
             with self.subTest(name=name):
                 self.assertTrue((INVOICES / f"{name}.matches.json").is_file())
@@ -65,18 +63,15 @@ class SampleInvoiceSetTests(unittest.TestCase):
                     self.assertEqual(got.difference_total, expected_diff)
 
     def test_pdfs_carry_the_invoice(self):
-        for name, spec in EXPECTED.items():
+        for name in EXPECTED:
             with self.subTest(name=name):
                 invoice = json.loads((INVOICES / f"{name}.json").read_text())
                 pdf = INVOICES / f"{name}.pdf"
                 text = extract.pdf_text(pdf.name, pdf.read_bytes())
-                if spec.get("pdf") == "supplied":  # another layout: check the figures the JSON was typed from
-                    amounts = [invoice["total"], invoice["tax"]] + [row["line_total"] for row in invoice["lines"]]
-                    for value in [invoice["invoice_number"], invoice["vendor"].upper()] + [dollars(a) for a in amounts]:
-                        self.assertIn(value, text)
-                    continue
-                self.assertIn(f"Invoice number: {invoice['invoice_number']}", text)
-                self.assertEqual(text.count(" | "), 6 * (len(invoice["lines"]) + 1))  # header + one row per line
+                # The JSON was typed in from the PDF: every figure it carries must be printed there.
+                amounts = [invoice["total"], invoice["tax"]] + [row["line_total"] for row in invoice["lines"]]
+                for value in [invoice["invoice_number"], invoice["vendor"].upper()] + [dollars(a) for a in amounts]:
+                    self.assertIn(value, text)
 
 
 if __name__ == "__main__":

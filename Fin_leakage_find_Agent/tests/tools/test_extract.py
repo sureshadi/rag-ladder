@@ -1,7 +1,6 @@
 """Reading invoice and contract PDFs: text layer, drafts, retries, and the sample PDFs."""
 
 import contextlib
-import importlib.util
 import io
 import json
 import tempfile
@@ -15,7 +14,7 @@ from tools import extract, report
 from tools.extract import DraftContract, DraftInvoice, ExtractionError, ScannedPDFError
 from tools.models import Status
 
-from .helpers import ACME, DATA, PROJECT, SAMPLE_CONTRACT, SAMPLE_INVOICE, SAMPLE_MATCHES
+from .helpers import ACME, SAMPLE_CONTRACT, SAMPLE_INVOICE, SAMPLE_MATCHES
 from .test_report import EXPECTED
 
 INVOICE_PDF = ACME / "acme_invoice.pdf"
@@ -87,14 +86,6 @@ class PdfTextTests(unittest.TestCase):
         with self.assertRaisesRegex(ScannedPDFError, "looks like a scan"):
             extract.extract_pdf(SCAN_PDF, "invoice", llm)
         self.assertEqual(llm.calls, [])
-
-    def test_sample_pdfs_match_the_script(self):
-        """The committed PDFs are what scripts/make_sample_pdfs.py makes from the sample JSON."""
-        spec = importlib.util.spec_from_file_location("make_sample_pdfs", PROJECT / "scripts" / "make_sample_pdfs.py")
-        script = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(script)
-        for name, data in script.build().items():
-            self.assertEqual((DATA / name).read_bytes(), data, f"{name} is stale: run python scripts/make_sample_pdfs.py")
 
 
 class DraftConversionTests(unittest.TestCase):

@@ -26,7 +26,7 @@ Fin_leakage_find_Agent/      Invoice price-leakage agent: Part 1 RAG over contra
 ├── tools/                   Part 2: invoice price checking (extract, match, price, compare, report)
 ├── app/                     Command line (python -m app.cli) and Streamlit chatbot
 ├── tests/                   ingestion/ and tools/ unit tests, with an in-memory fake Pinecone index
-├── data/                    Example and sample invoices and contracts, with expected results
+├── data/                    The 4 carrier contracts and the Nimbus invoices, with expected results
 ├── docs/                    Design doc and README screenshots
 └── pyproject.toml           Package definition and dependencies
 SQLite/                      Loads travel-insurance claims data from JSON into a local SQLite database

@@ -11,7 +11,7 @@ from tools.models import Contract, ContractItem, Invoice, InvoiceLine, LineMatch
 
 PROJECT = Path(__file__).resolve().parents[2]
 DATA = PROJECT / "data"
-ACME = DATA / "examples" / "acme"  # the 10-line example from the design doc
+ACME = PROJECT / "tests" / "fixtures" / "acme"  # the 10-line example from the design doc (test data only)
 SAMPLE_INVOICE = ACME / "acme_invoice.json"
 SAMPLE_CONTRACT = ACME / "acme_contract.json"
 SAMPLE_MATCHES = ACME / "acme_matches.json"

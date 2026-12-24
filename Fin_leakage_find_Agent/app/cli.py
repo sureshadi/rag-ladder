@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Command line for Fin_leakage_find_Agent: invoice price checks and Pinecone RAG over contracts.
+"""Command line for Fin_leakage_find_Agent: invoice price checks and RAG over contracts in a vector database.
 
 Run from the Fin_leakage_find_Agent folder: python -m app.cli --help
 Also installed as the `fin-leakage` command (which does not work while the folder is in iCloud Drive).
 
-    python -m app.cli items sync data/examples/acme/acme_contract.json   # upload a contract's items for matching
-    python -m app.cli check data/examples/acme/acme_invoice.json --contract data/examples/acme/acme_contract.json
-                                             # match lines (SKU, fuzzy, Pinecone + LLM), then check prices
-    python -m app.cli check ... --matches data/examples/acme/acme_matches.json  # use hand-written matches (no API keys)
+    python -m app.cli items sync data/contracts/nimbus.json      # upload a contract's items for matching
+    python -m app.cli check data/invoices/Nimbus_Invoice_2027-09_noncompliant.json --contract data/contracts/nimbus.json
+                                             # match lines (SKU, fuzzy, vector search + LLM), then check prices
+    python -m app.cli check ... --matches data/invoices/Nimbus_Invoice_2027-09_noncompliant.matches.json   # hand-written matches (no API keys)
     python -m app.cli check ... --json       # the full report as JSON
-    python -m app.cli check data/examples/acme/acme_invoice.pdf --contract data/examples/acme/acme_contract.pdf   # PDFs are read by OpenAI
-    python -m app.cli extract data/examples/acme/acme_invoice.pdf --kind invoice -o invoice.json    # save what was read, to review
+    python -m app.cli check data/invoices/Nimbus_Invoice_2027-09_noncompliant.pdf --contract data/contracts/Nimbus_Wireless_Acme_Agreement.pdf   # PDFs are read by OpenAI
+    python -m app.cli extract data/invoices/Nimbus_Invoice_2027-09_noncompliant.pdf --kind invoice -o invoice.json   # save what was read, to review
 
     python -m app.cli ingest                 # chunk and upload the contract PDFs in data/contracts
     python -m app.cli ingest notes.md a.pdf  # upload specific files or folders
